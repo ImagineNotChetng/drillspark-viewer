@@ -1,5 +1,7 @@
 # DrillSpark Viewer
 
+**[新規フローを作成 / Start a flow](https://jackasser.github.io/drillspark-viewer/#blank)** · **[サンプルを編集 / Try the example](https://jackasser.github.io/drillspark-viewer/)**
+
 Create and edit hierarchical Mermaid flowcharts in a table. Save an editable HTML file that runs offline.
 No account, web server, CDN or API key is required. The interface supports Japanese and English.
 
@@ -7,13 +9,13 @@ No account, web server, CDN or API key is required. The interface supports Japan
 
 **[Download the viewer / HTMLをダウンロード](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html)** · [Sample ZIP / サンプル](https://github.com/jackasser/drillspark-viewer/releases/latest/download/sample.zip)
 
-Open the downloaded file in a browser. Choose **EN**, then **New** to start a flow. Paste one spreadsheet column into the first step. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The example documents are in Japanese.
+Open **Start a flow** and paste one spreadsheet column into the first step. Choose **EN** for English controls. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The web address opens the editor and does not carry your changes. The example documents are in Japanese.
 
 ![A sample order workflow with a step table, interactive chart and navigation tree](preview.png)
 
 ## 最初の1分
 
-1. 上のHTMLをダウンロードしてブラウザで開きます。PCでは工程表と図を並べて、スマホでは「表で編集」と「図のみ」を切り替えて使えます。
+1. [サンプルを編集](https://jackasser.github.io/drillspark-viewer/)を開きます。PCでは工程表と図を並べて、スマホでは「表で編集」と「図のみ」を切り替えて使えます。オフラインで使う場合は上のHTMLをダウンロードして開きます。
 2. サンプルの「見積を作成」を「見積を作成・確認」に書き換えると、図と左の一覧も変わります。「価格区分」行の「次の工程」を押すと、接続先と分岐条件を編集できます。
 3. 紫の「見積承認」から「例外承認」へ進むと、詳細な工程も編集できます。行末の子フロー作成ボタンで新しい階層を追加できます。
 4. 自分の業務で試すときは「新規」から作成し、最初の工程名に表計算ソフトから1列を貼り付けます。貼り付けた行から下の工程名を順に上書きし、足りない行を自動で追加します。最後の工程に接続先がなければ新しい行につながります。
@@ -23,7 +25,7 @@ Open the downloaded file in a browser. Choose **EN**, then **New** to start a fl
 
 **旧版からの移行**　v0.1.0のHTMLを開いて「Markdown ZIPを保存」を選び、新版にそのZIPをドロップしてください。DrillSparkの「ファイル → エクスポート → Markdown」で書き出したZIPも開けます。
 
-共有前に**全階層の内容**を確認してください。受取人は図のデータを取り出せます。配布済みファイルの自動更新やアクセスの取り消しはできません。HTMLは実行可能なファイルなので、信頼できる提供元から入手してください。
+Web版のURLはエディタを開くためのものです。入力した内容はURLには含まれません。共有には保存したHTMLやZIPを使い、共有前に**全階層の内容**を確認してください。受取人は図のデータを取り出せます。配布済みファイルの自動更新やアクセスの取り消しはできません。HTMLは実行可能なファイルなので、信頼できる提供元から入手してください。
 
 ## Write your own project
 
@@ -57,6 +59,10 @@ npm run test:e2e
 ```
 
 The build produces `dist/DrillSpark-Viewer.html`, `dist/sample.zip` and `dist/DrillSpark-Viewer-source.zip`. Open the built HTML directly. The source template in `src/` requires the build step. To contribute, add a small synthetic example and regression test for the behavior you change. Do not include private customer diagrams.
+
+## Static hosting
+
+Serve the built `dist/DrillSpark-Viewer.html` as `index.html` on a static host. The root URL opens the editable example. Append `#blank` to open a new flow. No backend or other assets are needed. This project publishes the same HTML on GitHub Pages from the root of the `gh-pages` branch alongside an empty `.nojekyll` file. Only publish a clean build with the bundled example. An HTML file saved from the editor contains the entire working project.
 
 ## ライセンス
 

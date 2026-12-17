@@ -34,6 +34,64 @@ async function download(page, button, file) {
 const row = id => '#rows [data-row="' + id + '"] ';
 const name = id => row(id) + 'input';
 
+async function openWeb(t, engine, width, fragment = '') {
+  const browser = await engine.launch();
+  const page = await browser.newPage({ viewport: { width, height: 860 } });
+  page.setDefaultTimeout(6000);
+  const problems = [];
+  page.on('pageerror', err => problems.push(err.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== 'https://editor.test' || url.search || !['/', '/saved'].includes(url.pathname)) {
+      problems.push(url.href);
+      return route.abort();
+    }
+    const file = url.pathname === '/' ? 'dist/DrillSpark-Viewer.html' : 'test-results/web-edit.html';
+    return route.fulfill({ path: file, contentType: 'text/html; charset=utf-8' });
+  });
+  t.after(async () => {
+    await browser.close();
+    assert.deepEqual(problems, []);
+  });
+  await page.goto('https://editor.test/' + fragment);
+  await page.waitForSelector('#rows input');
+  await page.waitForSelector('#diagram', { state: width < 960 ? 'hidden' : 'visible' });
+  return page;
+}
+
+test('web editor starts from a selected step, protects work and saves an offline copy', async t => {
+  const page = await openWeb(t, chromium, 1380, '#blank');
+  assert.equal(await page.locator('#rows tr').count(), 1);
+  await page.waitForSelector(name('n1') + ':focus');
+  await page.keyboard.type('Collect');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Ship');
+  await page.waitForSelector('#diagram text:text-is("Ship")');
+  assert.equal(await page.inputValue(name('n1')), 'Collect');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.evaluate(() => { location.hash = ''; });
+  await page.waitForURL('https://editor.test/#blank');
+  assert.equal(await page.inputValue(name('n2')), 'Ship');
+  await page.click('#save');
+  await download(page, '#confirm .primary', 'web-edit.html');
+  await page.goto('https://editor.test/saved#blank');
+  await page.waitForSelector('#diagram text:text-is("Ship")');
+  assert.equal(await page.inputValue(name('n1')), 'Collect');
+  assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+});
+
+test('web opens the table on phones and can switch from the sample to a blank flow', async t => {
+  const page = await openWeb(t, webkit, 390);
+  await page.waitForSelector(name('quote'));
+  await page.click('#view-graph');
+  await page.waitForSelector('#diagram [data-id=quote]');
+  await page.evaluate(() => { location.hash = 'blank'; });
+  await page.waitForSelector(name('n1'));
+  await page.fill(name('n1'), 'Receive');
+  await page.click('#view-graph');
+  await page.waitForSelector('#diagram text:text-is("Receive")');
+});
+
 test('edit labels and conditions on the sample, undo and restore a deleted subtree', async t => {
   const page = await launch(t);
   await page.click('#diagram [data-id=review]');

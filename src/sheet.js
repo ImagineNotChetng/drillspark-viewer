@@ -223,11 +223,11 @@ export function paintTable(doc, current, typing = false) {
   if (!sheet && narrow.matches && split) setMode(false);
 }
 
-export function setupSheet(actions) {
+export function setupSheet(actions, openTable) {
   api = actions;
   el('view-table').onclick = () => setMode(true);
   el('view-graph').onclick = () => setMode(false);
-  setMode(!narrow.matches);
+  setMode(openTable || !narrow.matches);
   narrow.addEventListener('change', () => setMode(!narrow.matches));
   el('add-row').onclick = () => api.edit({ kind: 'add', name: t('newStep') });
   el('undo').onclick = () => api.move(false);

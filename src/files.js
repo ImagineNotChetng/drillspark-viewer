@@ -5,6 +5,8 @@ const metadata = shell.querySelector('meta[name="project"]');
 const savedName = metadata.dataset.name;
 const savedAt = metadata.dataset.saved;
 const example = !savedName;
+// A saved document always opens its embedded project, even on a web server.
+export const webEntry = example && ['https:', 'http:'].includes(location.protocol);
 const embedded = Uint8Array.from(atob(metadata.content), c => c.charCodeAt(0));
 document.querySelector('meta[name="project"]').remove();
 
@@ -14,6 +16,24 @@ export function initialProject() {
     savedAt,
     pages: readProject([['embedded.zip', embedded]]),
   };
+}
+
+export function setupDrop(load) {
+  const drop = document.getElementById('drop');
+  document.addEventListener('dragover', event => {
+    event.preventDefault();
+    if (event.dataTransfer.types.includes('Files') && !document.querySelector('dialog[open]')) {
+      drop.hidden = false;
+    }
+  });
+  document.addEventListener('dragleave', event => {
+    if (!event.relatedTarget) drop.hidden = true;
+  });
+  document.addEventListener('drop', event => {
+    event.preventDefault();
+    drop.hidden = true;
+    if (!document.querySelector('dialog[open]')) load(event.dataTransfer.files);
+  });
 }
 
 function base64(bytes) {

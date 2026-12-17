@@ -2,13 +2,12 @@ import { openFiles, ImportError } from './project.js';
 import { t, translate } from './i18n.js';
 import { icon, draw } from './diagram.js';
 import { show } from './canvas.js';
-import { initialProject, saveFile } from './files.js';
+import { initialProject, saveFile, setupDrop, webEntry } from './files.js';
 import { change, History, blankPages } from './edit.js';
 import { setupSheet, paintTable, highlightDiagram, focusName, translateMode } from './sheet.js';
 
 const byId = id => document.getElementById(id);
-let project, current, saved, timer;
-let busy = false;
+let project, current, saved, timer, busy = false;
 let history = new History();
 
 function controls() {
@@ -96,9 +95,7 @@ function nameProject(isNew, label) {
   return true;
 }
 
-function name() {
-  return project.name || t('sampleName');
-}
+const name = () => project.name || t('sampleName');
 
 function button(page, active, symbol) {
   const el = document.createElement('button');
@@ -276,23 +273,26 @@ document.addEventListener('keydown', event => {
   else if (!byId('error').hidden) byId('error').hidden = true;
   else navigate(current?.parent);
 });
-document.addEventListener('dragover', event => {
-  event.preventDefault();
-  if (event.dataTransfer.types.includes('Files') && !document.querySelector('dialog[open]')) {
-    byId('drop').hidden = false;
-  }
-});
-document.addEventListener('dragleave', event => {
-  if (!event.relatedTarget) byId('drop').hidden = true;
-});
-document.addEventListener('drop', event => {
-  event.preventDefault();
-  byId('drop').hidden = true;
-  if (!document.querySelector('dialog[open]')) load(event.dataTransfer.files);
-});
+
+async function start() {
+  const blank = webEntry && location.hash === '#blank';
+  const empty = () => ({ name: t('unnamed'), pages: blankPages(t('first')) });
+  await transition(blank ? empty : initialProject, 'root', false);
+  if (blank && current) focusName(current.items[0].id);
+}
 
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
 translate();
 togglePanel(false);
-setupSheet({ edit, navigate, move, name: nameProject, report });
-transition(initialProject, 'root', false);
+setupDrop(load);
+setupSheet({ edit, navigate, move, name: nameProject, report }, webEntry);
+if (webEntry) window.addEventListener('hashchange', event => {
+  if (location.hash && location.hash !== '#blank') return;
+  if (busy || document.querySelector('dialog[open]') || !canReplace()) {
+    return window.history.replaceState(null, '', event.oldURL);
+  }
+  togglePanel(false);
+  byId('view-table').click();
+  start();
+});
+start();
