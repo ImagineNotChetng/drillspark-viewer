@@ -69,10 +69,12 @@
         <button id="redo" data-key="redo" data-icon="redo" class="symbol"></button>
       </div>
       <p id="read-only" data-key="readOnly" hidden></p>
+      <datalist id="group-options"></datalist>
       <div id="scroll-table">
         <table>
           <thead><tr>
             <th scope="col">#</th><th scope="col" data-key="step"></th>
+            <th scope="col" data-key="group"></th>
             <th scope="col" data-key="shape"></th><th scope="col" data-key="next"></th>
             <th scope="col"><span class="sr" data-key="actions"></span></th>
           </tr></thead>
@@ -104,6 +106,7 @@
   <form method="dialog"><button class="symbol" data-icon="close" data-key="close"></button></form>
   <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
   <p data-key="howEdit"></p>
+  <p data-key="groupHint"></p>
   <p data-key="instructions"></p><p data-key="navigation"></p>
   <p data-key="privacy"></p>
   <details><summary data-key="licenses"></summary><pre>__LICENSES__</pre></details>

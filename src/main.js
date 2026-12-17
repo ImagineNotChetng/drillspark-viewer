@@ -64,9 +64,11 @@ const snapshot = () => ({ project, id: current.id });
 function edit(op, group) {
   if (busy || !project) return false;
   try {
-    const { pages, pageId, rowId } = change(project.pages, current.id, op);
+    // Intermediate matches while typing a group must not merge unrelated IDs.
+    const base = group && history.group === group ? history.past.at(-1).project : project;
+    const { pages, pageId, rowId } = change(base.pages, current.id, op);
     history.record(snapshot(), group);
-    replace({ name: name(), pages }, pageId, op.kind === 'name');
+    replace({ name: name(), pages }, pageId, Boolean(group));
     if (op.kind === 'add') focusName(rowId);
     if (op.kind === 'child') focusName(current.items[0].id);
     return true;

@@ -1,7 +1,7 @@
 import { t } from './i18n.js';
 import { icon } from './diagram.js';
 import { descendants, shapes, tableFor } from './edit.js';
-import { ImportError } from './project.js';
+import { field, tint } from './fields.js';
 
 const el = id => document.getElementById(id);
 const narrow = matchMedia('(max-width: 959px)');
@@ -80,61 +80,28 @@ function highlight(id) {
 }
 
 export function highlightDiagram() {
+  for (const group of document.querySelectorAll('#diagram g.cluster')) {
+    tint(group, sheet?.groups.findIndex(g => g.id === group.dataset.id) ?? -1);
+  }
   for (const node of document.querySelectorAll('#diagram g.node')) {
     node.classList.toggle('selected', node.dataset.id === selectedId);
   }
 }
 
-export function focusName(id) {
-  const input = rowElement(id)?.querySelector('input');
+export function focusName(id, grouped = false) {
+  const input = rowElement(id)?.querySelector(grouped ? '.group-field' : '.step-field');
   if (!input) return;
   input.focus({ preventScroll: true });
   input.select();
   input.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-function nameField(row, index) {
-  const input = document.createElement('input');
-  input.value = row.name;
-  input.setAttribute('aria-label', t('step') + ' ' + (index + 1));
-  input.autocomplete = 'off';
-  let group;
-  input.onfocus = () => { group = {}; };
-  const apply = () => {
-    if (!input.isConnected) return;
-    const current = sheet.rows[index];
-    if (current.name !== (input.value.trim() || current.id)) {
-      const ok = api.edit({ kind: 'name', id: row.id, name: input.value }, group);
-      input.setAttribute('aria-invalid', String(!ok));
-    }
-  };
-  input.oninput = e => { if (!e.isComposing) apply(); };
-  input.oncompositionend = apply;
-  input.onblur = () => {
-    if (input.isConnected && sheet?.rows[index]?.id === row.id) {
-      input.value = sheet.rows[index].name;
-      input.removeAttribute('aria-invalid');
-    }
-  };
-  input.onkeydown = e => {
-    if (e.isComposing || e.keyCode === 229) return;
-    if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const next = sheet.rows[index + (e.key === 'ArrowUp' ? -1 : 1)];
-      if (next) focusName(next.id);
-      else if (e.key === 'Enter') el('add-row').click();
-    }
-  };
-  input.onpaste = e => {
-    const raw = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n').replace(/\n$/, '');
-    if (!/[\n\t]/.test(raw)) return;
-    e.preventDefault();
-    const names = raw.split('\n').map(value => value.trim());
-    if (raw.includes('\t') || names.some(name => !name)) return api.report(new ImportError('oneColumn'));
-    if (api.edit({ kind: 'paste', id: row.id, names })) focusName(sheet.rows[index + names.length - 1].id);
-  };
-  return input;
-}
+const fields = {
+  sheet: () => sheet,
+  edit: (...args) => api.edit(...args),
+  report: err => api.report(err),
+  focus: (index, grouped) => focusName(sheet.rows[index].id, grouped),
+};
 
 function shapeSelect(row, index) {
   const select = document.createElement('select');
@@ -153,7 +120,11 @@ function shapeSelect(row, index) {
 function syncDestinations() {
   const titles = new Map(sheet.rows.map(r => [r.id, r.name]));
   for (const [index, tr] of [...el('rows').children].entries()) {
-    const { links, name } = sheet.rows[index];
+    const { links, name, group } = sheet.rows[index];
+    const cell = tr.querySelector('.group-field');
+    const position = sheet.groups.findIndex(g => g.id === group);
+    tint(cell, position);
+    cell.title = sheet.groups[position]?.name || t('groupHint');
     const target = tr.querySelector('.destination');
     const texts = links.map(link => [link.label, titles.get(link.to)].filter(Boolean).join(' → '));
     const line = document.createElement('span');
@@ -174,14 +145,15 @@ function syncDestinations() {
 function makeRow(row, index) {
   const tr = document.createElement('tr');
   tr.dataset.row = row.id;
-  const cells = Array.from({ length: 5 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 6 }, () => document.createElement('td'));
   cells[0].textContent = index + 1;
   cells[0].title = 'ID · ' + row.id;
-  cells[1].append(nameField(row, index));
-  cells[2].append(shapeSelect(row, index));
+  cells[1].append(field(index, false, fields));
+  cells[2].append(field(index, true, fields));
+  cells[3].append(shapeSelect(row, index));
   const next = button('chevron', t('next'), () => linksDialog(sheet.rows[index]));
   next.className = 'destination';
-  cells[3].append(next);
+  cells[4].append(next);
   const nested = descendants(project.pages, row.id);
   const child = button(nested.length ? 'layers' : 'addChild', nested.length ? t('enter') : t('child'), () => {
     if (nested.length) api.navigate(row.id);
@@ -196,7 +168,7 @@ function makeRow(row, index) {
   remove.disabled = sheet.rows.length === 1;
   const actions = document.createElement('div');
   actions.append(child, remove);
-  cells[4].append(actions);
+  cells[5].append(actions);
   tr.append(...cells);
   tr.addEventListener('focusin', () => highlight(row.id));
   return tr;

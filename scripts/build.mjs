@@ -52,8 +52,8 @@ writeFileSync('dist/sample.zip', zip);
 
 const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 'package.json', 'package-lock.json',
   'src/index.html', 'src/main.js', 'src/i18n.js', 'src/style.css', 'src/diagram.js', 'src/project.js',
-  'src/sheet.css', 'src/sheet.js', 'src/edit.js', 'src/files.js', 'test/edit.test.mjs', 'test/table-browser.mjs',
-  'src/canvas.js', 'scripts/build.mjs', 'test/project.test.mjs', 'test/browser.mjs',
+  'src/sheet.css', 'src/sheet.js', 'src/edit.js', 'src/files.js', 'src/groups.js', 'test/edit.test.mjs', 'test/table-browser.mjs',
+  'src/fields.js', 'src/canvas.js', 'scripts/build.mjs', 'test/project.test.mjs', 'test/browser.mjs',
   ...examples.map(file => 'example/' + file)];
 writeFileSync('dist/' + product + '-source.zip', box(sources));
 process.stdout.write(product + '.html · ' + Buffer.byteLength(page) + ' bytes\n');

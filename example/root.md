@@ -11,6 +11,21 @@ flowchart TD
   submit["見積書を送付"]
   order["受注登録"]
   done(["手配完了"])
+  subgraph sales["営業部"]
+    received
+    quote
+  end
+  subgraph pricing["価格管理"]
+    review
+    standard
+    approval
+    contract
+    submit
+  end
+  subgraph operations["業務部"]
+    order
+    done
+  end
   received --> quote --> review
   review -->|標準| standard
   review -->|値引き| approval

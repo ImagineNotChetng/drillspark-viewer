@@ -32,7 +32,8 @@ async function download(page, button, file) {
 }
 
 const row = id => '#rows [data-row="' + id + '"] ';
-const name = id => row(id) + 'input';
+const name = id => row(id) + '.step-field';
+const group = id => row(id) + '.group-field';
 
 async function openWeb(t, engine, width, fragment = '') {
   const browser = await engine.launch();
@@ -204,9 +205,70 @@ test('phone editing switches back to the chart and supports typing after undo', 
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
 });
 
+test('paste a department column, move and ungroup steps, undo and save HTML', async t => {
+  const page = await openWeb(t, chromium, 1380, '#blank');
+  const paste = (selector, data) => page.locator(selector).evaluate((cell, text) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', text);
+    cell.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, data);
+  await paste(name('n1'), 'Collect\tSales\r\nCheck\tFinance\r\nReturn\tSales\r\n');
+  await page.waitForSelector('#diagram .cluster[data-id=g2]');
+  assert.equal(await page.locator('#diagram .cluster').count(), 2);
+  assert.equal(await page.inputValue(group('n3')), 'Sales');
+  await page.screenshot({ path: 'test-results/grouped-steps.png' });
+  await page.fill(group('n2'), 'Sales');
+  await page.waitForFunction(() => document.querySelectorAll('#diagram .cluster').length === 1);
+  await page.click('#undo');
+  await page.waitForSelector('#diagram .cluster[data-id=g2]');
+  assert.equal(await page.inputValue(group('n2')), 'Finance');
+  await page.fill(group('n1'), '');
+  await page.press(group('n1'), 'Enter');
+  assert.equal(await page.inputValue(group('n1')), '');
+  assert.equal(await page.locator('#group-options option').count(), 2);
+  await paste(group('n1'), 'West\nEast\nWest');
+  await page.waitForSelector('#diagram .cluster text:text-is("West")');
+  await page.click('#save');
+  await download(page, '#confirm .primary', 'grouped.html');
+  await page.unrouteAll();
+  await page.context().setOffline(true);
+  await page.goto(path('test-results/grouped.html'));
+  await page.waitForSelector('#diagram .cluster text:text-is("East")');
+  assert.equal(await page.inputValue(group('n3')), 'West');
+  assert.equal(await page.inputValue(name('n2')), 'Check');
+  await page.fill(group('n2'), 'Review');
+  await page.waitForSelector('#diagram .cluster text:text-is("Review")');
+});
+
+test('import a departmental diagram, regroup on a phone and re-import the ZIP', async t => {
+  const page = await launch(t, webkit, 390);
+  const buffer = Buffer.from('flowchart LR\nsubgraph sales[営業部]\nA[見積作成] --> B[上長承認]\nend\nsubgraph finance[経理部]\nC[請求書発行] --> D[入金確認]\nend\nB --> C');
+  await page.setInputFiles('#choose', { name: 'dept.mmd', mimeType: 'text/plain', buffer });
+  await page.waitForSelector('#diagram .cluster[data-id=sales]');
+  await page.click('#view-table');
+  assert.equal(await page.inputValue(group('B')), '営業部');
+  await page.fill(group('B'), '審査部');
+  await page.click('#view-graph');
+  await page.waitForSelector('#diagram .cluster text:text-is("審査部")');
+  assert.equal(await page.locator('#diagram .cluster').count(), 3);
+  await page.click('#menu');
+  await download(page, '#zip', 'dept.zip');
+  await page.click('#close');
+  await page.setInputFiles('#choose', 'test-results/dept.zip');
+  await page.waitForFunction(() => document.getElementById('undo').disabled);
+  await page.click('#view-table');
+  await page.waitForSelector(group('B'));
+  assert.equal(await page.inputValue(group('B')), '審査部');
+  assert.equal(await page.inputValue(group('C')), '経理部');
+  assert.equal(await page.textContent(row('B') + '.destination'), '請求書発行');
+  await page.fill(group('B'), '経理部');
+  await page.click('#view-graph');
+  await page.waitForFunction(() => document.querySelectorAll('#diagram .cluster').length === 2);
+});
+
 test('complex diagrams cannot be silently normalized by table edits', async t => {
   const page = await launch(t);
-  const buffer = Buffer.from('flowchart TD\nsubgraph Group\nA --> B\nend');
+  const buffer = Buffer.from('flowchart TD\nsubgraph Outer\nsubgraph Group\nA --> B\nend\nend');
   await page.setInputFiles('#choose', { name: 'group.mmd', mimeType: 'text/plain', buffer });
   await page.waitForSelector('#read-only');
   assert.equal(await page.locator('#rows tr').count(), 0);

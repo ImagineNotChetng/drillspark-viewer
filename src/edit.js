@@ -1,5 +1,6 @@
 import { parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
 import { ImportError, reviseProject, labelText as text } from './project.js';
+import { readGroups, writeGroups, assignGroups, pruneGroups } from './groups.js';
 
 const brackets = {
   square: ['[', ']'], diamond: ['{', '}'], stadium: ['([', '])'],
@@ -24,7 +25,7 @@ const arrows = {
 
 const hasMarkup = s => /<\/?(?!br\s*\/?>)[a-z][^>]*>/i.test(s);
 function supported(m) {
-  if (m.subgraphs.length || m.accTitle || m.accDescr || m.links.length || m.callbacks.length) return false;
+  if (m.accTitle || m.accDescr || m.links.length || m.callbacks.length) return false;
   return m.vertices.every(v => /^[a-zA-Z0-9_-]{1,200}$/.test(v.id)
     && shapes.includes(v.type || 'square') && v.labelType !== 'markdown' && !hasMarkup(v.text)
     && !v.classes.length && !Object.keys(v.props).length && !v.styles.length
@@ -34,21 +35,27 @@ function supported(m) {
 }
 
 function fromModel(m) {
-  const rows = m.vertices.map(v => ({ id: v.id, name: text(v.text ?? v.id), shape: v.type || 'square', links: [] }));
+  const grouping = readGroups(m);
+  if (!grouping) return null;
+  const rows = m.vertices.map(v => ({
+    id: v.id, name: text(v.text ?? v.id), shape: v.type || 'square', links: [],
+    group: grouping.membership.get(v.id) || '',
+  }));
   const index = new Map(rows.map(row => [row.id, row]));
   for (const e of m.edges) {
     index.get(e.start).links.push({ to: e.end, label: text(e.text || ''), arrow: arrows[e.type][e.stroke] });
   }
-  return { direction: m.direction, rows };
+  return { direction: m.direction, rows, groups: grouping.groups };
 }
 
-function serialize({ direction, rows }) {
+function serialize({ direction, rows, groups = [] }) {
   const lines = ['flowchart ' + (direction === 'TB' ? 'TD' : direction)];
   for (const { id, name, shape } of rows) {
     const [left, right] = brackets[shape];
     const label = shape === 'doc' ? JSON.stringify(name) : name ? quoted(name) : ' ';
     lines.push('  ' + id + left + label + right);
   }
+  writeGroups(lines, groups, rows, quoted);
   for (const row of rows) {
     for (const { to, label, arrow } of row.links) {
       const condition = label ? '|' + quoted(label) + '|' : '';
@@ -75,8 +82,8 @@ export function tableFor(page) {
   return sheets.get(page);
 }
 
-function idsFor(pages) {
-  const taken = new Set(['root']);
+function idsFor(pages, groups = []) {
+  const taken = new Set(['root', ...groups.map(g => g.id)]);
   for (const page of pages.values()) {
     for (const node of page.items) taken.add(node.id);
   }
@@ -88,7 +95,7 @@ function idsFor(pages) {
 }
 
 function step(id, name) {
-  return { id, name, shape: 'square', links: [] };
+  return { id, name, shape: 'square', links: [], group: '' };
 }
 
 export function blankPages(firstLabel) {
@@ -118,7 +125,7 @@ function append(rows, nextId, name) {
 
 function apply(sheet, op, edits, pages) {
   const { rows } = sheet;
-  const nextId = idsFor(pages);
+  const nextId = idsFor(pages, sheet.groups);
   if (op.kind === 'add') return append(rows, nextId, op.name);
   const index = rows.findIndex(row => row.id === op.id);
   const row = rows[index];
@@ -126,6 +133,9 @@ function apply(sheet, op, edits, pages) {
   switch (op.kind) {
     case 'name':
       row.name = op.name.trim() || row.id;
+      break;
+    case 'group':
+      assignGroups(sheet, index, op.names);
       break;
     case 'shape':
       if (!shapes.includes(op.shape)) throw new ImportError('syntax');
@@ -140,6 +150,7 @@ function apply(sheet, op, edits, pages) {
         if (item) item.name = name;
         else append(rows, nextId, name);
       });
+      if (op.groups) assignGroups(sheet, index, op.groups);
       break;
     case 'delete':
       if (rows.length === 1) throw new ImportError('lastRow');
@@ -162,6 +173,7 @@ export function change(pages, pageId, op) {
   }
   const edits = new Map();
   const rowId = apply(sheet, op, edits, pages);
+  pruneGroups(sheet);
   edits.set(pageId, serialize(sheet));
   const next = reviseProject(pages, edits);
   if (!matches(sheet, next.get(pageId).code)) throw new ImportError('unsupportedText');

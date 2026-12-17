@@ -12,8 +12,14 @@ const strings = {
   addRow: ['行を追加', 'Add row'], remove: ['行を削除', 'Delete row'], child: ['子フローを作成', 'Create subflow'],
   lastRow: ['最後の1行は残してください。', 'Keep at least one step.'],
   undo: ['元に戻す', 'Undo'], redo: ['やり直す', 'Redo'],
-  pasteHint: ['工程名に表計算ソフトの1列を貼り付けられます', 'Paste a spreadsheet column into a step name'],
-  oneColumn: ['空白のない1列を選んでください。', 'Select a single column with no blank rows.'],
+  group: ['グループ', 'Group'], noGroup: ['なし', 'None'],
+  groupHint: [
+    '同じグループ名を入力すると、図でひとつの枠にまとまります。空欄にするとその工程を枠から外せます。',
+    'Enter the same group name to place steps in one box. Clear the name to move a step out of its group.'
+  ],
+  pasteHint: ['表計算ソフトから工程名とグループをまとめて貼り付けられます', 'Paste steps and groups into a step name as two columns'],
+  oneColumn: ['工程名の1列、または工程名とグループの2列を選んでください。工程名は必須です。', 'Paste step names with an optional second column for groups. Each step needs a name.'],
+  groupRows: ['グループは既存の工程数まで、1列で貼り付けてください。', 'Paste one group column within the existing steps.'],
   discard: ['未保存の変更があります。破棄して続けますか？', 'Discard unsaved changes and continue?'],
   confirmDelete: ['この工程と配下の{n}フローを削除しますか？', 'Delete this step and its {n} nested flows?'],
   readOnly: ['この図には表で扱えない記法があるため、閲覧のみ可能です。', 'This flow uses syntax the table cannot preserve. It is view-only.'],

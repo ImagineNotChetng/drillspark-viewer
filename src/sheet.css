@@ -18,7 +18,7 @@
   display:none; flex-direction:column; min-width:0; min-height:0;
   border-right:1px solid var(--line); background:var(--surface);
 }
-.editing #sheet { display:flex; width:clamp(465px, 41vw, 700px) }
+.editing #sheet { display:flex; width:clamp(530px, 44vw, 780px) }
 .sheet-head,.sheet-note,.edge-head,#link-rows > div,td:last-child > div { display:flex; align-items:center }
 .sheet-head { flex-shrink:0; gap:6px; padding:12px 12px 12px 18px }
 .sheet-head h2 { margin:0; font-size:16px; letter-spacing:.01em }
@@ -34,8 +34,9 @@ th {
   padding:0 10px; position:sticky; top:0; z-index:1;
 }
 th:first-child,td:first-child { width:36px; text-align:center; color:var(--muted); font-size:12px; padding:0; font-variant-numeric:tabular-nums }
-th:nth-child(3) { width:102px }
-th:nth-child(4) { width:28% }
+th:nth-child(3) { width:19% }
+th:nth-child(4) { width:100px }
+th:nth-child(5) { width:23% }
 th:last-child { width:70px }
 td { height:51px; padding:0 4px; border-bottom:1px solid var(--line) }
 tr:hover td { background:var(--low) }
@@ -48,6 +49,21 @@ td input { font-weight:500 }
 td input:hover { border-color:var(--outline) }
 td input:focus { background:var(--surface) }
 td input[aria-invalid=true] { outline-color:#ba1a1a }
+[data-tone="0"] { --tint:#eff5ff; --group-line:#92b4ed; --group-ink:#234f9d }
+[data-tone="1"] { --tint:#e9f8f5; --group-line:#70c4b4; --group-ink:#046655 }
+[data-tone="2"] { --tint:#f6f0ff; --group-line:#bfa1ed; --group-ink:#6a3c9c }
+[data-tone="3"] { --tint:#fff2e8; --group-line:#ecac7c; --group-ink:#93460e }
+[data-tone="4"] { --tint:#fff0f4; --group-line:#eea2b5; --group-ink:#933357 }
+[data-tone="5"] { --tint:#edf8fe; --group-line:#7ec7e5; --group-ink:#075985 }
+.group-field {
+  background:var(--tint,transparent); color:var(--group-ink,var(--ink)); height:30px;
+  text-overflow:ellipsis; font-size:12px; font-weight:600;
+}
+.group-field::placeholder { color:var(--muted); font-weight:400 }
+.group-field:not(:focus)::-webkit-calendar-picker-indicator { display:none }
+.group-field:hover { border-color:var(--group-line,var(--outline)) }
+#diagram .cluster[data-tone] > rect { fill:var(--tint); stroke:var(--group-line); stroke-width:1.5; rx:12px }
+#diagram .cluster[data-tone] > text { fill:var(--group-ink); font-weight:650 }
 td select { background:var(--container); font-size:12px; border-radius:7px; height:30px; font-weight:600; cursor:pointer; color:var(--sub) }
 td option { color:var(--ink); background:var(--surface) }
 td select[data-kind=diamond] { color:#92400e; background-color:#fef3d3 }
@@ -118,12 +134,25 @@ dialog input,dialog select { height:40px; padding:0 10px; border:1px solid var(-
   #crumbs button .icon { display:none }
   #dirty { width:9px; font-size:0; margin:0 3px }
   .sheet-head { padding:6px 10px 6px 16px }
-  th:first-child,td:first-child { width:26px }
-  th:nth-child(3) { width:76px }
-  th:nth-child(4) { width:25% }
-  th:last-child { width:61px }
-  td { padding:0 2px }
+  #scroll-table { scroll-padding-top:48px }
+  table,thead,tbody { display:block }
+  thead { position:sticky; top:0; z-index:1 }
+  tr {
+    display:grid; grid-template-columns:25px minmax(0,1.2fr) 76px minmax(0,1fr) 61px;
+    grid-template-rows:34px 34px;
+  }
+  thead tr { grid-template-rows:22px 22px; border-block:1px solid var(--line); background:var(--low) }
+  tr > :is(th,td):nth-child(n) {
+    width:auto; min-width:0; height:auto; display:flex; align-items:center; position:static;
+    grid-row:1 / 3; padding:0 2px;
+  }
+  tr > :is(th,td):first-child { justify-content:center }
+  tr > :is(th,td):nth-child(2) { grid-row:1; grid-column:2; border-bottom:none }
+  tr > :is(th,td):nth-child(3) { grid-row:2; grid-column:2 }
+  tr th { border:0 }
+  td .group-field { height:26px; font-size:12px; padding-inline:5px }
   td input { padding:0 3px; font-size:13px }
+  td .step-field { height:30px }
   td select {
     appearance:none; padding:0 10px 0 2px; font-size:11px;
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);

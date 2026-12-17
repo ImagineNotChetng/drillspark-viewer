@@ -20,6 +20,62 @@ test('every offered shape survives export and remains editable', () => {
   }
 });
 
+test('existing subgraphs retain direction, IDs, conditions, children and row order', () => {
+  const code = 'flowchart LR\nsubgraph sales[営業部]\n direction TB\n A[受付] --> B[確認]\nend\nsubgraph ops[業務部]\n C[出荷]\nend\n B -->|承認| C';
+  const input = readProject([['root.mmd', Buffer.from(code)], ['B.mmd', Buffer.from('flowchart TD\nX --> Y')]]);
+  const renamed = edit(input, { kind: 'name', id: 'B', name: '決裁' });
+  const moved = edit(renamed, { kind: 'group', id: 'B', names: ['業務部'] });
+  const result = decode(moved);
+  assert.deepEqual(root(result).groups, [
+    { id: 'sales', name: '営業部', dir: 'TB' },
+    { id: 'ops', name: '業務部', dir: '' },
+  ]);
+  assert.deepEqual(root(result).rows.map(r => r.group), ['sales', 'ops', 'ops']);
+  assert.deepEqual(root(result).rows[1].links, [{ to: 'C', label: '承認', arrow: '-->' }]);
+  assert.equal(result.get('B').label, '決裁');
+  assert.equal(result.get('B').parent, 'root');
+  assert.equal(root(result).direction, 'LR');
+});
+
+test('pasted departments group nonadjacent rows and can be dissolved without losing links', () => {
+  const names = ['Input','Check','Resubmit','Record'];
+  const title = 'Sales & "Support" #1';
+  let p = edit(blankPages('Start'), { kind: 'paste', id: 'n1', names, groups: [title,'B',title,''] });
+  const original = root(decode(p));
+  assert.deepEqual(original.rows.map(r => r.name), names);
+  assert.deepEqual(original.rows.map(r => r.group), ['g1','g2','g1','']);
+  assert.equal(original.groups[0].name, title);
+  assert.throws(() => edit(p, { kind: 'group', id: 'n4', names: ['X','Y'] }), /groupRows/);
+  p = edit(p, { kind: 'group', id: 'n1', names: ['','B','',''] });
+  assert.deepEqual(root(decode(p)).groups.map(g => g.name), ['B']);
+  p = edit(p, { kind: 'group', id: 'n2', names: [''] });
+  assert.equal(root(decode(p)).groups.length, 0);
+  assert.deepEqual(root(p).rows.map(r => r.links), original.rows.map(r => r.links));
+});
+
+test('generated IDs never overwrite existing steps or groups and empty groups are pruned', () => {
+  let p = raw('flowchart LR\nsubgraph n1[Dept]\n g1[Apply]\nend');
+  p = edit(p, { kind: 'add', name: 'Inspect' });
+  assert.equal(root(p).rows[1].id, 'n2');
+  p = edit(p, { kind: 'group', id: 'n2', names: ['Dept 2'] });
+  assert.equal(root(p).rows[1].group, 'g2');
+  p = edit(p, { kind: 'delete', id: 'g1' });
+  assert.deepEqual(root(decode(p)).groups.map(g => g.id), ['g2']);
+});
+
+test('unsupported group structures are not flattened or silently reassigned', () => {
+  for (const body of [
+    'subgraph Outer\nsubgraph Inner\nA --> B\nend\nend',
+    'subgraph a[Team]\nA\nend\nsubgraph b[Team]\nB\nend',
+    'subgraph a[Sales]\nA\nend\na --> B',
+    'subgraph a\nA --> B\nend\nsubgraph b\nB --> C\nend',
+  ]) {
+    const p = raw('flowchart LR\n' + body);
+    assert.equal(root(p), null);
+    assert.equal(decode(p).get('root').code, 'flowchart LR\n' + body);
+  }
+});
+
 test('an unrelated rename preserves empty labels, currency and branch conditions', () => {
   const pages = raw('flowchart TD\nA["#yen;100"] -->|#36;50| B[Start]\nC(( ))');
   const rows = root(decode(edit(pages, {kind:'name', id:'B', name:'Now'}))).rows;
@@ -98,7 +154,7 @@ test('spreadsheet paste extends a flow and does not overwrite previous labels', 
 });
 
 test('unrepresentable input is protected and the existing code stays intact', () => {
-  const s = 'flowchart LR\nsubgraph One\n A --> B\nend';
+  const s = 'flowchart LR\nsubgraph One\nsubgraph Two\n A --> B\nend\nend';
   const pages = raw(s);
   assert.equal(root(pages), null);
   assert.throws(() => edit(pages, {kind:'name', id:'A', name:'Rename'}), /readOnly/);

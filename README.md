@@ -9,7 +9,7 @@ No account, web server, CDN or API key is required. The interface supports Japan
 
 **[Download the viewer / HTMLをダウンロード](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html)** · [Sample ZIP / サンプル](https://github.com/jackasser/drillspark-viewer/releases/latest/download/sample.zip)
 
-Open **Start a flow** and paste one spreadsheet column into the first step. Choose **EN** for English controls. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The web address opens the editor and does not carry your changes. The example documents are in Japanese.
+Open **Start a flow** and paste step names into the first cell. Optionally include a second column with department names. Steps in the same group appear in one box. Choose **EN** for English controls. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The web address opens the editor and does not carry your changes. The example documents are in Japanese.
 
 ![A sample order workflow with a step table, interactive chart and navigation tree](preview.png)
 
@@ -18,14 +18,29 @@ Open **Start a flow** and paste one spreadsheet column into the first step. Choo
 1. [サンプルを編集](https://jackasser.github.io/drillspark-viewer/)を開きます。PCでは工程表と図を並べて、スマホでは「表で編集」と「図のみ」を切り替えて使えます。オフラインで使う場合は上のHTMLをダウンロードして開きます。
 2. サンプルの「見積を作成」を「見積を作成・確認」に書き換えると、図と左の一覧も変わります。「価格区分」行の「次の工程」を押すと、接続先と分岐条件を編集できます。
 3. 紫の「見積承認」から「例外承認」へ進むと、詳細な工程も編集できます。行末の子フロー作成ボタンで新しい階層を追加できます。
-4. 自分の業務で試すときは「新規」から作成し、最初の工程名に表計算ソフトから1列を貼り付けます。貼り付けた行から下の工程名を順に上書きし、足りない行を自動で追加します。最後の工程に接続先がなければ新しい行につながります。
+4. 自分の業務で試すときは「新規」から作成し、最初の工程名に表計算ソフトから工程名の1列、または工程名とグループの2列を貼り付けます。貼り付けた行から下を順に上書きし、足りない行を自動で追加します。最後の工程に接続先がなければ新しい行につながります。
 5. 「HTMLで保存」で全階層を1ファイルにまとめます。**手動保存です。** 次回はダウンロードした新しいHTMLを開いてください。元のファイルはそのまま残ります。
 
 工程名では上下キーで移動し、最終行でEnterを押すと行を追加できます。Ctrl / ⌘ + Z で元に戻し、Shiftも押すとやり直せます。子フローのある工程を削除すると配下も削除されます。操作履歴はファイルを閉じると消えます。
 
-**旧版からの移行**　v0.1.0のHTMLを開いて「Markdown ZIPを保存」を選び、新版にそのZIPをドロップしてください。DrillSparkの「ファイル → エクスポート → Markdown」で書き出したZIPも開けます。
+**旧版からの移行**　以前に保存したHTMLを開いて「Markdown ZIPを保存」を選び、新版にそのZIPをドロップしてください。DrillSparkの「ファイル → エクスポート → Markdown」で書き出したZIPも開けます。
 
 Web版のURLはエディタを開くためのものです。入力した内容はURLには含まれません。共有には保存したHTMLやZIPを使い、共有前に**全階層の内容**を確認してください。受取人は図のデータを取り出せます。配布済みファイルの自動更新やアクセスの取り消しはできません。HTMLは実行可能なファイルなので、信頼できる提供元から入手してください。
+
+## グループで担当部署を表す
+
+「グループ」列に同じ名前を入力すると、離れた行でも同じ枠にまとまります。部署が変わったら該当する行の名前を書き換えます。空欄に戻すとその工程だけが枠から外れます。工程間の矢印や子フローは維持されます。
+
+下の4行をコピーし、[新規フロー](https://jackasser.github.io/drillspark-viewer/#blank)の最初の工程名に貼り付けてみてください。営業部と経理部の2つの枠ができます。
+
+```text
+見積作成	営業部
+上長承認	営業部
+請求書発行	経理部
+入金確認	経理部
+```
+
+グループは同じ図の中で複数の工程を囲むMermaidの `subgraph` です。1つの工程から詳細な図を開くときは、行末の子フロー作成ボタンを使います。
 
 ## Write your own project
 
@@ -34,13 +49,13 @@ Web版のURLはエディタを開くためのものです。入力した内容�
 3. Select the files together or put the Markdown files in one folder in a ZIP and open it. Markdown links are optional. You can also open a single Markdown file or raw .mmd / .mermaid file. Standalone raw files do not need a code fence.
 4. Choose **Save as HTML** to package the editable flows, or export a Markdown ZIP. Saving is manual. Only the normalized flowcharts are included. Keep the originals. No diagrams are sent to a server.
 
-The table supports common shapes and labelled connections. Flows with subgraphs, formatted labels or syntax that cannot be preserved by the table open in view-only mode. To edit a v0.1.0 project, export its Markdown ZIP and open that ZIP in this version.
+The table supports common shapes, labelled connections and flat subgraphs. Type a name in **Group** to create or join a group. Clear the field to remove that step from its group. Nested groups, duplicate group titles, edges to a group itself and other syntax the table cannot preserve open in view-only mode. To edit an older project, export its Markdown ZIP and open that ZIP in this version.
 
 Use the flow tree or purple nodes to navigate, Esc to return to the parent, arrow keys to pan on the focused canvas, + and − to zoom, and 0 to fit. Changing languages switches the controls and preserves labels in the original language.
 
 ## 対応範囲
 
-- 工程表で10種類の図形と接続先、分岐条件を編集できます。サブグラフや装飾付きラベルなど、表で内容を保持できない図はその階層のみ閲覧専用で開きます。
+- 工程表で10種類の図形、接続先、分岐条件、1段のサブグラフを編集できます。枠の入れ子、別の枠に同じ名前を付けた図、枠自体に接続する矢印、装飾付きラベルなど、表で内容を保持できない図はその階層のみ閲覧専用で開きます。
 - 各階層に親は1つ。子ファイルがなければ通常のノードです。循環、複数の親、重複ファイル、到達不能な図がある場合は読み込みを中止し、直前の図を保持します。
 - Markdownの本文やリンクは表示しません。クリック命令、コメント行、スタイル指定を除いて共通の表示に整えます。「Markdown ZIPを保存」も閲覧用に整えた図を出力します。バックアップには元のファイルを使ってください。
 - フローチャート専用。設定ディレクティブ、外部画像、独自のスクリプトは利用できません。複雑なラベル・レイアウトは元の表示と異なることがあります。
