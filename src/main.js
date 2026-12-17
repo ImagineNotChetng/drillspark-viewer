@@ -1,50 +1,103 @@
-import { openFiles, readProject, archiveProject, ImportError } from './project.js';
+import { openFiles, ImportError } from './project.js';
 import { t, translate } from './i18n.js';
 import { icon, draw } from './diagram.js';
 import { show } from './canvas.js';
+import { initialProject, saveFile } from './files.js';
+import { change, History, blankPages } from './edit.js';
+import { setupSheet, paintTable, highlightDiagram, focusName, translateMode } from './sheet.js';
 
 const byId = id => document.getElementById(id);
-// Capture the pristine shell before inserting any file name, user SVG or UI state.
-const shell = document.documentElement.cloneNode(true);
-const metadata = shell.querySelector('meta[name="project"]');
-const savedName = metadata.dataset.name;
-const savedAt = metadata.dataset.saved;
-const example = !savedName;
-const embedded = Uint8Array.from(atob(metadata.content), c => c.charCodeAt(0));
-document.querySelector('meta[name="project"]').remove();
-let project;
-let current;
+let project, current, saved, timer;
 let busy = false;
+let history = new History();
 
-function base64(bytes) {
-  let raw = '';
-  for (let i = 0; i < bytes.length; i += 8192) {
-    raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+function controls() {
+  const dirty = saved !== project;
+  byId('dirty').hidden = !dirty;
+  byId('undo').disabled = !history.past.length;
+  byId('redo').disabled = !history.future.length;
+  window.onbeforeunload = dirty ? e => {
+    e.preventDefault();
+    e.returnValue = true;
+  } : null;
+}
+
+function canReplace() {
+  return saved === project || window.confirm(t('discard'));
+}
+
+function save(html) {
+  try {
+    saveFile(project, name(), html);
+    saved = project;
+    history.group = null;
+    controls();
+  } catch (err) { report(err); }
+}
+
+function paint(svg) {
+  show(svg);
+  highlightDiagram();
+}
+
+function replace(doc, id, typing = false) {
+  project = doc;
+  current = project.pages.get(id);
+  byId('error').hidden = true;
+  rebuild();
+  refresh();
+  controls();
+  paintTable(project, current, typing);
+  clearTimeout(timer);
+  const target = current;
+  timer = setTimeout(async () => {
+    try {
+      const svg = await draw(target, navigate);
+      if (target === current) paint(svg);
+    } catch (err) {
+      if (target === current) report(err);
+    }
+  }, typing ? 110 : 0);
+}
+
+const snapshot = () => ({ project, id: current.id });
+
+function edit(op, group) {
+  if (busy || !project) return false;
+  try {
+    const { pages, pageId, rowId } = change(project.pages, current.id, op);
+    history.record(snapshot(), group);
+    replace({ name: name(), pages }, pageId, op.kind === 'name');
+    if (op.kind === 'add') focusName(rowId);
+    if (op.kind === 'child') focusName(current.items[0].id);
+    return true;
+  } catch (err) {
+    report(err);
+    return false;
   }
-  return btoa(raw);
+}
+
+function move(redo) {
+  if (busy || !project) return;
+  const next = history.move(snapshot(), redo);
+  if (next) replace(next.project, next.id);
+}
+
+function nameProject(isNew, label) {
+  if (busy || !project || (isNew && !canReplace())) return false;
+  togglePanel(false);
+  if (isNew) {
+    history = new History();
+    replace({ name: label, pages: blankPages(t('first')) }, 'root');
+  } else if (label !== name()) {
+    history.record(snapshot());
+    replace({ name: label, pages: project.pages }, current.id);
+  }
+  return true;
 }
 
 function name() {
   return project.name || t('sampleName');
-}
-
-function download(data, type, extension) {
-  const link = document.createElement('a');
-  link.download = name().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 100) + extension;
-  link.href = URL.createObjectURL(new Blob([data], { type }));
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-}
-
-function share() {
-  const zip = archiveProject(project.pages);
-  // Verify the final payload with the same reader the recipient will use.
-  readProject([['export.zip', zip]]);
-  metadata.content = base64(zip);
-  metadata.dataset.name = encodeURIComponent(name());
-  metadata.dataset.saved = new Date().toISOString();
-  shell.lang = document.documentElement.lang;
-  download('<!doctype html>\n' + shell.outerHTML, 'text/html;charset=utf-8', '.html');
 }
 
 function button(page, active, symbol) {
@@ -116,6 +169,11 @@ function rebuild() {
 
 function report(err) {
   const msg = err instanceof ImportError ? t(err.message) + ' ' + err.file : t('failed');
+  if (byId('connections').open) {
+    byId('link-error').textContent = msg;
+    byId('link-error').hidden = false;
+    return;
+  }
   byId('error').firstElementChild.textContent = msg;
   byId('error').hidden = false;
 }
@@ -133,9 +191,15 @@ async function transition(getProject, id, focus = true) {
     const changed = next !== project;
     project = next;
     current = target;
-    if (changed) rebuild();
+    if (changed) {
+      history = new History();
+      saved = project;
+      rebuild();
+    }
+    paintTable(project, current);
+    controls();
     refresh();
-    show(svg);
+    paint(svg);
     if (focus) byId('canvas').focus({ preventScroll: true });
   } catch (err) {
     report(err);
@@ -152,7 +216,7 @@ function navigate(id) {
 
 function load(list) {
   const files = Array.from(list);
-  if (!files.length) return;
+  if (!files.length || busy || !canReplace()) return;
   togglePanel(false);
   transition(async () => ({
     name: (files.length === 1 ? files[0].name.replace(/\.[^.]+$/, '') : 'Markdown') || 'Flowchart',
@@ -160,7 +224,7 @@ function load(list) {
   }), 'root');
 }
 
-const mobile = matchMedia('(max-width: 759px)');
+const mobile = matchMedia('(max-width: 1199px)');
 function togglePanel(open) {
   byId('sidebar').classList.toggle('expanded', open);
   byId('sidebar').inert = mobile.matches && !open;
@@ -193,20 +257,21 @@ byId('save').onclick = () => {
 };
 byId('confirm').onclose = event => {
   if (event.target.returnValue !== 'save') return;
-  try { share(); } catch (err) { report(err); }
+  save(true);
 };
 byId('zip').onclick = () => {
-  if (project) download(archiveProject(project.pages), 'application/zip', '.zip');
+  if (project && !busy) save(false);
 };
 byId('about').onclick = () => byId('info').showModal();
 byId('language').onclick = () => {
   if (busy) return;
   translate(document.documentElement.lang === 'ja' ? 'en' : 'ja');
+  translateMode();
   if (project) { rebuild(); transition(() => project, current.id, false); }
 };
 
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (event.isComposing || event.target.closest('input,select') || event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (!byId('shade').hidden) byId('close').click();
   else if (!byId('error').hidden) byId('error').hidden = true;
   else navigate(current?.parent);
@@ -229,8 +294,5 @@ document.addEventListener('drop', event => {
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
 translate();
 togglePanel(false);
-transition(() => ({
-  name: example ? '' : decodeURIComponent(savedName),
-  savedAt,
-  pages: readProject([['embedded.zip', embedded]]),
-}), 'root', false);
+setupSheet({ edit, navigate, move, name: nameProject, report });
+transition(initialProject, 'root', false);

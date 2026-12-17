@@ -38,7 +38,7 @@ const result = await build({
 const js = result.outputFiles[0].text;
 if (/<\/script/i.test(js)) throw Error('Unsafe script end');
 const replacements = {
-  STYLE: read('src/style.css'),
+  STYLE: read('src/style.css') + '\n' + read('src/sheet.css'),
   PROJECT: Buffer.from(zip).toString('base64'),
   VERSION: pkg.version,
   HASH: createHash('sha256').update(js).digest('base64'),
@@ -52,6 +52,7 @@ writeFileSync('dist/sample.zip', zip);
 
 const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 'package.json', 'package-lock.json',
   'src/index.html', 'src/main.js', 'src/i18n.js', 'src/style.css', 'src/diagram.js', 'src/project.js',
+  'src/sheet.css', 'src/sheet.js', 'src/edit.js', 'src/files.js', 'test/edit.test.mjs', 'test/table-browser.mjs',
   'src/canvas.js', 'scripts/build.mjs', 'test/project.test.mjs', 'test/browser.mjs',
   ...examples.map(file => 'example/' + file)];
 writeFileSync('dist/' + product + '-source.zip', box(sources));

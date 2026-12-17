@@ -1,0 +1,146 @@
+/* One workspace with a spreadsheet and an independent, pannable drawing. */
+.workspace { display:flex; flex:1; min-width:0; min-height:0 }
+.project-line { display:flex; gap:6px; align-items:center; justify-content:space-between }
+.project-line h1 { font-size:18px; overflow-wrap:anywhere }
+#rename { width:28px; color:var(--muted) }
+#rename svg { height:15px }
+.trail { height:58px; flex-shrink:0 }
+#modes {
+  display:flex; align-items:center; flex:none; padding:3px; border-radius:10px;
+  background:var(--container); gap:2px; margin-left:10px;
+}
+#modes button { height:31px; gap:6px; padding:0 12px; font-size:13px; border-radius:7px }
+#modes button[aria-pressed=true] { color:var(--accent); background:var(--surface); box-shadow:0 1px 4px #0f172a20 }
+#modes .icon { width:16px; height:16px }
+#dirty { color:#92400e; font-size:12px; margin-left:8px }
+#dirty::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:#d97706; margin-right:6px }
+#sheet {
+  display:none; flex-direction:column; min-width:0; min-height:0;
+  border-right:1px solid var(--line); background:var(--surface);
+}
+.editing #sheet { display:flex; width:clamp(465px, 41vw, 700px) }
+.sheet-head,.sheet-note,.edge-head,#link-rows > div,td:last-child > div { display:flex; align-items:center }
+.sheet-head { flex-shrink:0; gap:6px; padding:12px 12px 12px 18px }
+.sheet-head h2 { margin:0; font-size:16px; letter-spacing:.01em }
+#rows-count { color:var(--sub); font-size:12px; padding:1px 7px; border-radius:6px; background:var(--container); font-weight:600; margin-right:auto }
+.sheet-head .symbol { width:32px; height:32px }
+.sheet-head .icon { height:17px }
+.sheet-note { padding:14px 18px; border-top:1px solid var(--line); color:var(--sub); font-size:12px; gap:8px }
+.sheet-note .icon { color:var(--muted); height:16px }
+#scroll-table { flex:1; overflow:auto; min-height:0; scroll-padding-top:45px }
+table { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; text-align:left; font-size:13px }
+th {
+  font-weight:600; height:38px; color:var(--sub); background:var(--low); border-block:1px solid var(--line);
+  padding:0 10px; position:sticky; top:0; z-index:1;
+}
+th:first-child,td:first-child { width:36px; text-align:center; color:var(--muted); font-size:12px; padding:0; font-variant-numeric:tabular-nums }
+th:nth-child(3) { width:102px }
+th:nth-child(4) { width:28% }
+th:last-child { width:70px }
+td { height:51px; padding:0 4px; border-bottom:1px solid var(--line) }
+tr:hover td { background:var(--low) }
+tr.selected td { background:#f3f5ff }
+tr.selected td:first-child { box-shadow:inset 3px 0 var(--accent); color:var(--accent); font-weight:700 }
+input,select { font:inherit; color:var(--ink); background:transparent; border-radius:6px; min-width:0 }
+input:focus,select:focus { outline:2px solid var(--accent); outline-offset:-1px }
+td input,td select { width:100%; padding:0 6px; border:1px solid transparent; height:36px }
+td input { font-weight:500 }
+td input:hover { border-color:var(--outline) }
+td input:focus { background:var(--surface) }
+td input[aria-invalid=true] { outline-color:#ba1a1a }
+td select { background:var(--container); font-size:12px; border-radius:7px; height:30px; font-weight:600; cursor:pointer; color:var(--sub) }
+td option { color:var(--ink); background:var(--surface) }
+td select[data-kind=diamond] { color:#92400e; background-color:#fef3d3 }
+td select[data-kind=stadium] { color:#065f4d; background-color:#dbf7ef }
+td select[data-kind=cylinder],td select[data-kind=doc] { color:#075985; background-color:#e0f2fe }
+td:last-child .symbol { width:30px; height:32px; color:var(--muted) }
+td:last-child .symbol .icon { width:16px; height:16px }
+td:last-child .nested { color:var(--accent); background:var(--pale) }
+td:last-child button:enabled:hover { background:#e0e7ff; color:var(--strong) }
+td:last-child button:last-child:enabled:hover { background:#fee2e2; color:#991b1b }
+.destination {
+  width:100%; justify-content:start; gap:4px; padding:0 5px;
+  font-size:13px; font-weight:500; height:34px; color:var(--sub); border-radius:6px;
+}
+.destination span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.destination small { padding:0 4px; background:var(--pale); color:var(--strong); font-weight:600; border-radius:5px }
+.destination.empty { color:var(--accent) }
+.destination .icon { height:13px; width:13px; margin-left:auto; color:var(--muted) }
+#add-row,#add-link { gap:7px; font-size:13px; color:var(--accent); margin:8px 10px }
+#add-row:hover,#add-link:hover { background:var(--pale) }
+#read-only { padding:18px; margin:0; color:var(--sub); flex:1 }
+#document-name { width:min(390px,94vw) }
+#document-name label { display:grid; gap:6px; margin:18px 0; font-weight:500; color:var(--sub) }
+#connections { width:min(500px,94vw); max-width:none }
+#connections form { max-height:calc(85dvh - 56px); display:flex; flex-direction:column }
+#from-step { overflow-wrap:anywhere; margin:4px 0 20px }
+dialog input,dialog select { height:40px; padding:0 10px; border:1px solid var(--outline); background:var(--surface); width:100% }
+.edge-head,#link-rows > div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px; gap:8px; padding:3px }
+.edge-head { font-size:12px; font-weight:600; color:var(--sub) }
+#link-rows { overflow:auto; padding-block:3px }
+#link-rows .symbol { position:static }
+#link-error { color:#991b1b; margin:0; font-size:13px; overflow-wrap:anywhere }
+#add-link { margin:8px 0; align-self:flex-start; flex-shrink:0 }
+.editing #diagram .node:not(.child) { cursor:text }
+.editing #diagram .node.selected > :first-child { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 2px 4px #4f46e54a) }
+.editing #hint { display:none }
+#canvas { min-width:0 }
+@media (min-width:1200px) {
+  .editing aside { width:clamp(215px,16vw,255px) }
+  .editing .project-name { padding:22px 16px }
+  .editing #tree { padding-inline:8px }
+  .editing ul ul { margin-left:14px; padding-left:6px }
+  .editing #tree button { padding-inline:8px; gap:6px }
+  .editing footer { margin:0 10px }
+  .editing footer p,.editing footer button { font-size:12px; padding-inline:5px; white-space:normal }
+}
+@media (max-width:1199px) {
+  .mobile { display:flex }
+  aside { display:none; position:fixed; width:min(310px,90vw); z-index:6 }
+  aside.expanded { display:flex }
+  #hint { display:none }
+}
+@media (max-width:959px) {
+  .workspace { position:relative }
+  .editing #sheet { width:100%; border:0 }
+  /* Keep SVG measurements available to WebKit while editing in table mode. */
+  .editing #canvas { position:absolute; inset:0; visibility:hidden; pointer-events:none }
+  .trail { padding:0 10px }
+  #modes { margin-left:2px }
+  #modes button { padding-inline:9px }
+  #level { display:none }
+}
+@media (max-width:620px) {
+  #modes .icon { display:none }
+  .trail { height:51px; gap:1px; padding-inline:6px }
+  #modes button { font-size:12px; padding-inline:8px }
+  #crumbs button { font-size:12px; padding-inline:2px; max-width:138px }
+  #crumbs button .icon { display:none }
+  #dirty { width:9px; font-size:0; margin:0 3px }
+  .sheet-head { padding:6px 10px 6px 16px }
+  th:first-child,td:first-child { width:26px }
+  th:nth-child(3) { width:76px }
+  th:nth-child(4) { width:25% }
+  th:last-child { width:61px }
+  td { padding:0 2px }
+  td input { padding:0 3px; font-size:13px }
+  td select {
+    appearance:none; padding:0 10px 0 2px; font-size:11px;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+    background-repeat:no-repeat; background-position:right 6px center,right 3px center; background-size:3px 3px;
+  }
+  th { padding:0 4px; font-size:12px }
+  td:last-child .symbol { width:28px; height:36px }
+  .destination { padding:0 2px; gap:1px; font-size:12px }
+  .destination .icon { width:10px }
+  .sheet-note { padding:12px; font-size:11px }
+  dialog { padding:20px }
+}
+@media (max-width:380px) {
+  header { padding:0 6px }
+  .brand { gap:4px }
+  .brand strong { font-size:15px }
+  #language { padding-inline:2px }
+  .actions { gap:2px }
+  #scroll-table table { min-width:356px }
+}

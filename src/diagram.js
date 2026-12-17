@@ -9,6 +9,14 @@ const compact = matchMedia('(max-width: 599px)');
 const ns = 'http://www.w3.org/2000/svg';
 
 const icons = {
+  grid: 'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+  undo: 'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-2',
+  redo: 'm16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12h2',
+  pen: 'm4 16 12-12 4 4L8 20H4zM14 6l4 4',
+  paste: 'M8 5H5v16h14V5h-3M9 3h6v4H9zm0 9h6m-6 4h4',
+  trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+  branch: 'M5 4v6q0 2 2 2h10M5 10v8M2 3h6v3H2zm0 15h6v3H2zm14-9 3 3-3 3',
+  addChild: 'M4 5h8v6H4zm4 6v6h5m5-4v8m-4-4h8',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 4-6 16 0 20 6-4 6-16 0-20',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14M12 17v.1',
   folder: 'M3 17V5q0-1 1-1h5l2 3h9q1 0 1 1v2M3 19h16l3-8H6z',

@@ -54,6 +54,8 @@ canvas.addEventListener('wheel', e => {
 
 canvas.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button || e.target.closest('button, .child, #tools')) return;
+  // Capturing this press would redirect the subsequent click away from its row.
+  if (e.target.closest('.editing #diagram .node')) return;
   drag = { id: e.pointerId, x: e.clientX - dx, y: e.clientY - dy };
   canvas.setPointerCapture(e.pointerId);
   canvas.classList.add('panning');
@@ -71,7 +73,7 @@ canvas.addEventListener('lostpointercapture', () => {
 });
 
 document.addEventListener('keydown', e => {
-  if (document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.target.closest('input,select,textarea') || e.isComposing || document.querySelector('dialog[open]') || e.ctrlKey || e.altKey || e.metaKey) return;
   if (['=', '+', '-'].includes(e.key)) scale(e.key === '-' ? 0.8 : 1.25);
   if (e.key === '0') fit();
   if (!canvas.contains(e.target) || !e.key.startsWith('Arrow')) return;

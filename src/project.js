@@ -1,5 +1,6 @@
 import { unzipSync, zipSync, strToU8 } from 'fflate';
 import { parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
+import { decodeEntities } from '@mermaid-js/core/text';
 
 const MiB = 1024 * 1024;
 const maxText = 128 * 1024;
@@ -98,6 +99,8 @@ function sourceOf(file, bytes) {
   return code;
 }
 
+export const labelText = decodeEntities;
+
 function analyze(file, code) {
   try {
     const { model, diagnostics } = parseFlowchart(code, limits);
@@ -105,7 +108,7 @@ function analyze(file, code) {
     check(model.vertices.length <= 500 && model.edges.length <= 800, 'limit');
     const groups = new Set(model.subgraphs.map(group => group.id));
     const nodes = model.vertices.filter(node => !groups.has(node.id)).map(({ id, text, type }) => ({
-      id, title: (text || id).replace(/<br\s*\/?>/gi, ' ').trim() || id, type,
+      id, title: labelText(text || id).replace(/<br\s*\/?>/gi, ' ').trim() || id, type,
     }));
     return { code, nodes };
   } catch (err) {
@@ -114,7 +117,7 @@ function analyze(file, code) {
   }
 }
 
-function connect(sources) {
+function connect(sources, previous = new Map()) {
   const pages = new Map();
   const path = new Set();
   let nodes = 0;
@@ -122,7 +125,9 @@ function connect(sources) {
     check(!path.has(id), 'cycle', id);
     check(!pages.has(id), 'ambiguous', id);
     check(path.size < 32, 'limit');
-    const { code, nodes: items } = analyze(id + '.md', sources.get(id));
+    const code = sources.get(id);
+    const old = previous.get(id);
+    const items = old?.code === code ? old.items : analyze(id + '.md', code).nodes;
     nodes += items.length;
     check(nodes <= 5000, 'limit');
     // "root" names the entry file, never a child. The source of truth is
@@ -167,8 +172,32 @@ export async function openFiles(list) {
   return readProject(entries);
 }
 
+function markdown(id, code) {
+  return strToU8('# ' + id + '\n\n```mermaid\n' + code + '\n```\n');
+}
+
+// Apply a transaction, including any new or removed child pages. A document
+// that does not fit in a new ZIP must not replace the last exportable state.
+export function reviseProject(previous, edits) {
+  const sources = new Map([...previous].map(([id, page]) => [id, page.code]));
+  for (const [id, code] of edits) {
+    if (code === null) sources.delete(id);
+    else {
+      check(/^[A-Za-z0-9_-]{1,200}$/.test(id), 'format');
+      sources.set(id, sourceOf(id + '.md', markdown(id, code)));
+    }
+  }
+  check(sources.size <= maxFiles, 'limit');
+  let bytes = 0;
+  for (const [id, code] of sources) {
+    const size = markdown(id, code).length;
+    bytes += size;
+    check(size <= maxText && bytes <= 4 * MiB, 'limit');
+  }
+  return connect(sources, previous);
+}
+
 export function archiveProject(pages) {
-  const entries = [...pages.values()].map(({ id, code }) =>
-    [id + '.md', strToU8('# ' + id + '\n\n```mermaid\n' + code + '\n```\n')]);
+  const entries = [...pages.values()].map(({ id, code }) => [id + '.md', markdown(id, code)]);
   return zipSync(Object.fromEntries(entries), { level: 6, mtime: new Date(2026, 0, 1) });
 }

@@ -22,8 +22,9 @@
     <button id="language" data-icon="globe" data-key="language"></button>
     <button id="about" data-icon="help" data-key="about" class="symbol"></button>
     <i class="divider"></i>
-    <button id="save" data-icon="download" data-key="save" class="border responsive"></button>
-    <button id="open" data-icon="folder" data-key="open" class="primary"></button>
+    <button id="new" data-icon="plus" data-key="new" class="responsive"></button>
+    <button id="open" data-icon="folder" data-key="open" class="border responsive"></button>
+    <button id="save" data-icon="download" data-key="save" class="primary responsive"></button>
     <input type="file" accept=".zip,.md,.mmd,.mermaid" id="choose" multiple hidden>
   </div>
 </header>
@@ -31,7 +32,10 @@
   <aside id="sidebar">
     <div class="project-name">
       <span id="example" data-key="example"></span>
-      <h1 id="title"></h1>
+      <div class="project-line">
+        <h1 id="title"></h1>
+        <button id="rename" class="symbol" data-icon="pen" data-key="rename"></button>
+      </div>
       <time id="saved" hidden></time>
       <button id="close" class="symbol mobile" data-icon="close" data-key="close"></button>
     </div>
@@ -49,7 +53,33 @@
       <button id="back" class="symbol" data-icon="back" data-key="back"></button>
       <nav id="crumbs" aria-label="Location"></nav>
       <span id="level"></span>
+      <span id="dirty" data-key="dirty" hidden></span>
+      <div id="modes">
+        <button id="view-table" data-icon="grid" data-key="split"></button>
+        <button id="view-graph" data-icon="flow" data-key="diagram"></button>
+      </div>
     </div>
+    <div class="workspace">
+    <section id="sheet" aria-labelledby="sheet-title">
+      <div class="sheet-head">
+        <h2 id="sheet-title" data-key="steps"></h2><span id="rows-count"></span>
+        <button id="undo" data-key="undo" data-icon="undo" class="symbol"></button>
+        <button id="redo" data-key="redo" data-icon="redo" class="symbol"></button>
+      </div>
+      <p id="read-only" data-key="readOnly" hidden></p>
+      <div id="scroll-table">
+        <table>
+          <thead><tr>
+            <th scope="col">#</th><th scope="col" data-key="step"></th>
+            <th scope="col" data-key="shape"></th><th scope="col" data-key="next"></th>
+            <th scope="col"><span class="sr" data-key="actions"></span></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <button id="add-row" data-key="addRow" data-icon="plus"></button>
+      </div>
+      <div class="sheet-note" data-icon="paste" data-key="pasteHint"></div>
+    </section>
     <section id="canvas" tabindex="0" aria-label="Flowchart">
       <div id="graph"></div>
       <div id="tools">
@@ -61,6 +91,7 @@
       </div>
       <div id="hint"><span data-icon="layers"></span><span data-key="hint"></span></div>
     </section>
+    </div>
     <div id="error" role="alert" hidden><span></span><button class="symbol" data-icon="close" data-key="close"></button></div>
     <div id="loading" role="status" data-key="loading" hidden></div>
   </main>
@@ -70,9 +101,36 @@
 <dialog id="info" aria-labelledby="info-title">
   <form method="dialog"><button class="symbol" data-icon="close" data-key="close"></button></form>
   <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
+  <p data-key="howEdit"></p>
   <p data-key="instructions"></p><p data-key="navigation"></p>
   <p data-key="privacy"></p>
   <details><summary data-key="licenses"></summary><pre>__LICENSES__</pre></details>
+</dialog>
+<dialog id="document-name" aria-labelledby="name-title">
+  <form>
+    <h2 id="name-title"></h2>
+    <label><span data-key="projectName"></span>
+      <input id="project-input" maxlength="100" required pattern=".*\S.*" autocomplete="off" autofocus>
+    </label>
+    <div class="actions">
+      <button type="button" class="cancel" data-key="cancel"></button>
+      <button type="submit" class="primary" id="name-apply"></button>
+    </div>
+  </form>
+</dialog>
+<dialog id="connections" aria-labelledby="links-title">
+  <form>
+    <h2 id="links-title" data-key="connections"></h2>
+    <p id="from-step"></p>
+    <div class="edge-head"><span data-key="next"></span><span data-key="condition"></span></div>
+    <div id="link-rows"></div>
+    <button id="add-link" type="button" data-key="addLink" data-icon="plus"></button>
+    <p id="link-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="cancel" data-key="cancel"></button>
+      <button type="submit" class="primary" data-key="apply"></button>
+    </div>
+  </form>
 </dialog>
 <dialog id="confirm" aria-labelledby="share-title">
   <h2 id="share-title" data-key="save"></h2>

@@ -1,0 +1,191 @@
+import { parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
+import { ImportError, reviseProject, labelText as text } from './project.js';
+
+const brackets = {
+  square: ['[', ']'], diamond: ['{', '}'], stadium: ['([', '])'],
+  round: ['(', ')'], cylinder: ['[(', ')]'], subroutine: ['[[', ']]'],
+  lean_right: ['[/', '/]'], circle: ['((', '))'], hexagon: ['{{', '}}'],
+  doc: ['@{ shape: doc, label: ', ' }'],
+};
+export const shapes = Object.keys(brackets);
+
+function quoted(label) {
+  const encoded = label.replace(/[&#"`%<>]/g, c => ({
+    '&': '#amp;', '#': '#35;', '"': '#quot;', '`': '#96;', '%': '#37;', '<': '#lt;', '>': '#gt;',
+  })[c]);
+  return '"' + encoded.replace(/#lt;br\s*\/?#gt;/gi, '<br/>') + '"';
+}
+
+const arrows = {
+  arrow_point: { normal: '-->', thick: '==>', dotted: '-.->' },
+  arrow_open: { normal: '---', thick: '===', dotted: '-.-' },
+  double_arrow_point: { normal: '<-->', thick: '<==>', dotted: '<-.->' },
+};
+
+const hasMarkup = s => /<\/?(?!br\s*\/?>)[a-z][^>]*>/i.test(s);
+function supported(m) {
+  if (m.subgraphs.length || m.accTitle || m.accDescr || m.links.length || m.callbacks.length) return false;
+  return m.vertices.every(v => /^[a-zA-Z0-9_-]{1,200}$/.test(v.id)
+    && shapes.includes(v.type || 'square') && v.labelType !== 'markdown' && !hasMarkup(v.text)
+    && !v.classes.length && !Object.keys(v.props).length && !v.styles.length
+    && (!v.metadata || (v.type === 'doc' && Object.keys(v.metadata).every(k => k === 'label' || k === 'shape'))))
+    && m.edges.every(e => !e.isUserDefinedId && e.length === 1 && !e.classes.length
+      && e.labelType !== 'markdown' && !hasMarkup(e.text) && arrows[e.type]?.[e.stroke]);
+}
+
+function fromModel(m) {
+  const rows = m.vertices.map(v => ({ id: v.id, name: text(v.text ?? v.id), shape: v.type || 'square', links: [] }));
+  const index = new Map(rows.map(row => [row.id, row]));
+  for (const e of m.edges) {
+    index.get(e.start).links.push({ to: e.end, label: text(e.text || ''), arrow: arrows[e.type][e.stroke] });
+  }
+  return { direction: m.direction, rows };
+}
+
+function serialize({ direction, rows }) {
+  const lines = ['flowchart ' + (direction === 'TB' ? 'TD' : direction)];
+  for (const { id, name, shape } of rows) {
+    const [left, right] = brackets[shape];
+    const label = shape === 'doc' ? JSON.stringify(name) : name ? quoted(name) : ' ';
+    lines.push('  ' + id + left + label + right);
+  }
+  for (const row of rows) {
+    for (const { to, label, arrow } of row.links) {
+      const condition = label ? '|' + quoted(label) + '|' : '';
+      lines.push('  ' + row.id + ' ' + arrow + condition + ' ' + to);
+    }
+  }
+  return lines.join('\n');
+}
+
+function matches(sheet, code) {
+  const { model, diagnostics } = parseFlowchart(code, { maxNodes: 500, maxEdges: 800 });
+  return !diagnostics.some(d => d.severity === 'error') && supported(model)
+    && JSON.stringify(sheet) === JSON.stringify(fromModel(model));
+}
+
+// A diagram is editable only if normalizing it preserves every row and link.
+const sheets = new WeakMap();
+export function tableFor(page) {
+  if (!sheets.has(page)) {
+    const { model } = parseFlowchart(page.code, { maxNodes: 500, maxEdges: 800 });
+    const sheet = supported(model) ? fromModel(model) : null;
+    sheets.set(page, sheet && matches(sheet, serialize(sheet)) ? sheet : null);
+  }
+  return sheets.get(page);
+}
+
+function idsFor(pages) {
+  const taken = new Set(['root']);
+  for (const page of pages.values()) {
+    for (const node of page.items) taken.add(node.id);
+  }
+  let i = 1;
+  return () => {
+    while (taken.has('n' + i)) i++;
+    return 'n' + i++;
+  };
+}
+
+function step(id, name) {
+  return { id, name, shape: 'square', links: [] };
+}
+
+export function blankPages(firstLabel) {
+  return reviseProject(new Map(), [['root', serialize({ direction: 'TB', rows: [step('n1', firstLabel)] })]]);
+}
+
+export function descendants(pages, id) {
+  if (id === 'root' || !pages.has(id)) return [];
+  return [id, ...pages.get(id).children.flatMap(child => descendants(pages, child.id))];
+}
+
+function replaceLinks(rows, row, links) {
+  row.links = links.map(link => {
+    if (!rows.some(item => item.id === link.to)) throw new ImportError('target');
+    return { to: link.to, label: link.label.trim(), arrow: link.arrow || '-->' };
+  });
+}
+
+function append(rows, nextId, name) {
+  if (rows.length >= 500) throw new ImportError('limit');
+  const last = rows.at(-1);
+  const id = nextId();
+  if (!last.links.length) last.links.push({ to: id, label: '', arrow: '-->' });
+  rows.push(step(id, name));
+  return id;
+}
+
+function apply(sheet, op, edits, pages) {
+  const { rows } = sheet;
+  const nextId = idsFor(pages);
+  if (op.kind === 'add') return append(rows, nextId, op.name);
+  const index = rows.findIndex(row => row.id === op.id);
+  const row = rows[index];
+  if (!row) throw new ImportError('target');
+  switch (op.kind) {
+    case 'name':
+      row.name = op.name.trim() || row.id;
+      break;
+    case 'shape':
+      if (!shapes.includes(op.shape)) throw new ImportError('syntax');
+      row.shape = op.shape;
+      break;
+    case 'links':
+      replaceLinks(rows, row, op.links);
+      break;
+    case 'paste':
+      op.names.forEach((name, offset) => {
+        const item = rows[index + offset];
+        if (item) item.name = name;
+        else append(rows, nextId, name);
+      });
+      break;
+    case 'delete':
+      if (rows.length === 1) throw new ImportError('lastRow');
+      rows.splice(index, 1);
+      for (const item of rows) item.links = item.links.filter(link => link.to !== op.id);
+      for (const id of descendants(pages, op.id)) edits.set(id, null);
+      break;
+    default: throw new ImportError('syntax');
+  }
+  return row.id;
+}
+
+export function change(pages, pageId, op) {
+  const sheet = structuredClone(tableFor(pages.get(pageId)));
+  if (!sheet) throw new ImportError('readOnly');
+  if (op.kind === 'child') {
+    if (!sheet.rows.some(r => r.id === op.id) || pages.has(op.id)) throw new ImportError('ambiguous');
+    const code = serialize({ direction: 'TB', rows: [step(idsFor(pages)(), op.name)] });
+    return { pages: reviseProject(pages, [[op.id, code]]), pageId: op.id };
+  }
+  const edits = new Map();
+  const rowId = apply(sheet, op, edits, pages);
+  edits.set(pageId, serialize(sheet));
+  const next = reviseProject(pages, edits);
+  if (!matches(sheet, next.get(pageId).code)) throw new ImportError('unsupportedText');
+  sheets.set(next.get(pageId), sheet);
+  return { pages: next, pageId, rowId };
+}
+
+export class History {
+  past = [];
+  future = [];
+  group = null;
+  record(snapshot, group) {
+    if (!group || group !== this.group) {
+      this.past.push(snapshot);
+      if (this.past.length > 60) this.past.shift();
+    }
+    this.group = group;
+    this.future = [];
+  }
+  move(current, redo) {
+    const [from, to] = redo ? [this.future, this.past] : [this.past, this.future];
+    if (!from.length) return null;
+    this.group = null;
+    to.push(current);
+    return from.pop();
+  }
+}
