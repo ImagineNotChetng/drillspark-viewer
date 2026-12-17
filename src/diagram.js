@@ -1,0 +1,102 @@
+import mermaid from 'mermaid/slim';
+import flowchart from '@mermaid-js/diagram-flowchart';
+import DOMPurify from 'dompurify';
+import { t } from './i18n.js';
+
+mermaid.registerPlugins([flowchart]);
+const compact = matchMedia('(max-width: 599px)');
+
+const ns = 'http://www.w3.org/2000/svg';
+
+const icons = {
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 4-6 16 0 20 6-4 6-16 0-20',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14M12 17v.1',
+  folder: 'M3 17V5q0-1 1-1h5l2 3h9q1 0 1 1v2M3 19h16l3-8H6z',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  back: 'M20 12H4m7 7-7-7 7-7',
+  close: 'M6 6l12 12M6 18 18 6',
+  chevron: 'm9 6 6 6-6 6',
+  archive: 'M3 4h18v5H3zM5 9v11h14V9m-9 4h4',
+  shield: 'M12 2q5 3 9 3v6q0 7-9 11-9-4-9-11V5q4 0 9-3M8 12l3 3 5-6',
+  menu: 'M3 5h18M3 12h18M3 19h18',
+  minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
+  fit: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5M9 9h6v6H9z',
+  layers: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  flow: 'M8 3h8v5H8zM3 16h6v5H3zm12 0h6v5h-6zM6 16v-4h12v4M12 8v4',
+  home: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+};
+
+export function icon(name) {
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'icon');
+  path.setAttribute('d', icons[name]);
+  svg.append(path);
+  return svg;
+}
+
+function markLink(group, child, go) {
+  group.classList.add('child');
+  group.setAttribute('role', 'button');
+  group.setAttribute('tabindex', '0');
+  group.setAttribute('aria-label', t('enter') + ' · ' + child.title);
+  const enter = () => go(child.id);
+  group.addEventListener('click', enter);
+  group.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enter();
+    }
+  });
+  const badge = icon('layers');
+  badge.setAttribute('width', 17);
+  badge.setAttribute('height', 17);
+  const bounds = group.getBBox();
+  badge.setAttribute('x', bounds.x + bounds.width - 23);
+  badge.setAttribute('y', -8.5);
+  if (bounds.width > 110 && group.querySelector('text')?.getBBox().width < bounds.width - 54) {
+    group.append(badge);
+  }
+}
+
+export async function draw(page, go) {
+  mermaid.initialize({
+    startOnLoad: false, securityLevel: 'strict', htmlLabels: false,
+    maxTextSize: 131072, maxEdges: 800,
+    flowchart: {
+      nodeSpacing: compact.matches ? 16 : 72, minNodeWidth: compact.matches ? 60 : 120,
+      padding: compact.matches ? 8 : 15, rankSpacing: 34, curve: 'basis',
+    },
+  });
+  const { svg } = await mermaid.render('diagram', page.code);
+  const fragment = DOMPurify.sanitize(svg, {
+    USE_PROFILES: { svg: true }, RETURN_DOM_FRAGMENT: true,
+    FORBID_TAGS: ['a', 'style', 'foreignObject', 'image', 'use', 'animate', 'set'],
+    FORBID_ATTR: ['href', 'xlink:href', 'style', 'tabindex'],
+  });
+  const result = fragment.querySelector('svg');
+  if (!result?.viewBox.baseVal.width) throw new Error('svg');
+  result.setAttribute('role', 'group');
+  result.setAttribute('aria-label', page.label || t('root'));
+  const nodes = new Map(page.items.map(item => [item.id, item]));
+  const links = new Map(page.children.map(child => [child.id, child]));
+  // SVG measurement needs a connected element, but the previous graph stays
+  // visible until this one is ready.
+  const scratch = document.createElement('div');
+  scratch.className = 'measure';
+  scratch.append(result);
+  document.body.append(scratch);
+  try {
+    for (const group of result.querySelectorAll('g.node[data-id]')) {
+      const id = group.dataset.id;
+      group.setAttribute('class', 'node');
+      group.dataset.kind = nodes.get(id)?.type || 'normal';
+      if (links.has(id)) markLink(group, links.get(id), go);
+    }
+    return result;
+  } finally {
+    scratch.remove();
+  }
+}

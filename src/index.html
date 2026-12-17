@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="project" content="__PROJECT__">
+<title>DrillSpark Viewer</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect width="34" height="34" rx="10" fill="currentColor"/>
+      <path d="M6 10 17 5l11 5-11 5z" fill="#fff"/>
+      <path d="m6 16 11 5 11-5M6 22l11 5 11-5" stroke="white" fill="none" stroke-width="2.3" stroke-linejoin="round" opacity=".9"/>
+    </svg>
+    <strong>DrillSpark</strong><span>Viewer</span>
+  </div>
+  <div class="actions">
+    <button id="language" data-icon="globe" data-key="language"></button>
+    <button id="about" data-icon="help" data-key="about" class="symbol"></button>
+    <i class="divider"></i>
+    <button id="save" data-icon="download" data-key="save" class="border responsive"></button>
+    <button id="open" data-icon="folder" data-key="open" class="primary"></button>
+    <input type="file" accept=".zip,.md,.mmd,.mermaid" id="choose" multiple hidden>
+  </div>
+</header>
+<div class="layout">
+  <aside id="sidebar">
+    <div class="project-name">
+      <span id="example" data-key="example"></span>
+      <h1 id="title"></h1>
+      <time id="saved" hidden></time>
+      <button id="close" class="symbol mobile" data-icon="close" data-key="close"></button>
+    </div>
+    <div class="caption"><span data-key="tree"></span><span id="count"></span></div>
+    <nav id="tree" aria-label="Flows"></nav>
+    <footer>
+      <button id="zip" data-key="zip" data-icon="archive"></button>
+      <p><span data-icon="shield"></span><span data-key="local"></span></p>
+    </footer>
+  </aside>
+  <button id="shade" data-key="close" hidden tabindex="-1"></button>
+  <main>
+    <div class="trail">
+      <button id="menu" class="symbol mobile" data-key="tree" data-icon="menu" aria-controls="sidebar"></button>
+      <button id="back" class="symbol" data-icon="back" data-key="back"></button>
+      <nav id="crumbs" aria-label="Location"></nav>
+      <span id="level"></span>
+    </div>
+    <section id="canvas" tabindex="0" aria-label="Flowchart">
+      <div id="graph"></div>
+      <div id="tools">
+        <button id="minus" class="symbol" data-key="minus" data-icon="minus"></button>
+        <button id="scale">100%</button>
+        <button id="plus" class="symbol" data-key="plus" data-icon="plus"></button>
+        <i class="divider"></i>
+        <button id="fit" class="symbol" data-key="fit" data-icon="fit"></button>
+      </div>
+      <div id="hint"><span data-icon="layers"></span><span data-key="hint"></span></div>
+    </section>
+    <div id="error" role="alert" hidden><span></span><button class="symbol" data-icon="close" data-key="close"></button></div>
+    <div id="loading" role="status" data-key="loading" hidden></div>
+  </main>
+</div>
+<div id="drop" data-key="drop" hidden></div>
+<div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="info" aria-labelledby="info-title">
+  <form method="dialog"><button class="symbol" data-icon="close" data-key="close"></button></form>
+  <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
+  <p data-key="instructions"></p><p data-key="navigation"></p>
+  <p data-key="privacy"></p>
+  <details><summary data-key="licenses"></summary><pre>__LICENSES__</pre></details>
+</dialog>
+<dialog id="confirm" aria-labelledby="share-title">
+  <h2 id="share-title" data-key="save"></h2>
+  <p id="share-info"></p>
+  <p data-key="warning"></p>
+  <form method="dialog" class="actions">
+    <button data-key="cancel" value="cancel" autofocus></button>
+    <button data-key="download" class="primary" value="save"></button>
+  </form>
+</dialog>
+<script>__SCRIPT__</script>
+</body>
+</html>

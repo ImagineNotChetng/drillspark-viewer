@@ -1,0 +1,26 @@
+{
+  "name": "drillspark-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local, read-only viewer for hierarchical Mermaid flowcharts",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:e2e": "npm run build && node --test test/browser.mjs"
+  },
+  "dependencies": {
+    "@mermaid-js/diagram-flowchart": "13.0.0",
+    "dompurify": "3.5.1",
+    "fflate": "0.8.4",
+    "mermaid": "13.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.65.0"
+  }
+}
