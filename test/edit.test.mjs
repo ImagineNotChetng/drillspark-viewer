@@ -135,6 +135,21 @@ test('a single undo restores descendants and adjacent edges', () => {
   assert.deepEqual(history.move(restored, true), trimmed);
 });
 
+test('a connected step is one edit and keeps the original group, branches and subflow', () => {
+  const p = load();
+  const old = root(p).rows.find(r => r.id === 'quote');
+  const q = decode(edit(p, {kind:'successor', id:'quote', sourceName:'Estimate', name:'Check', label:'Optional'}));
+  const rows = root(q).rows;
+  const index = rows.findIndex(r => r.id === 'quote');
+  const next = rows[index + 1];
+  assert.equal(next.group, old.group);
+  assert.equal(next.name, 'Check');
+  assert.deepEqual(rows[index].links, [...old.links, {to:next.id, label:'Optional', arrow:'-->'}]);
+  assert.equal(q.get('quote').label, 'Estimate');
+  assert.equal(q.get('quote').code, p.get('quote').code);
+  assert.equal(old.links.length, 1);
+});
+
 test('history groups typing and clears abandoned redo states', () => {
   const history = new History();
   const focus = {};

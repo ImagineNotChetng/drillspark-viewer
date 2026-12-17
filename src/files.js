@@ -44,7 +44,7 @@ function base64(bytes) {
   return btoa(raw);
 }
 
-function download(name, data, type, extension) {
+export function download(name, data, type, extension) {
   const link = document.createElement('a');
   link.download = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 100) + extension;
   link.href = URL.createObjectURL(new Blob([data], { type }));

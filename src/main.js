@@ -1,3 +1,7 @@
+import { renderOutline } from './outline.js';
+import { setupDirect, readyForEdits } from './direct.js';
+import { setupImages } from './images.js';
+import { setupDrafts } from './drafts.js';
 import { openFiles, ImportError } from './project.js';
 import { t, translate } from './i18n.js';
 import { icon, draw } from './diagram.js';
@@ -7,11 +11,12 @@ import { change, History, blankPages } from './edit.js';
 import { setupSheet, paintTable, highlightDiagram, focusName, translateMode } from './sheet.js';
 
 const byId = id => document.getElementById(id);
-let project, current, saved, timer, busy = false;
+let drafts, project, current, saved, timer, busy = false;
 let history = new History();
 
 function controls() {
-  const dirty = saved !== project;
+  const dirty = saved !== project && !drafts?.saved(project);
+  drafts?.label();
   byId('dirty').hidden = !dirty;
   byId('undo').disabled = !history.past.length;
   byId('redo').disabled = !history.future.length;
@@ -22,7 +27,7 @@ function controls() {
 }
 
 function canReplace() {
-  return saved === project || window.confirm(t('discard'));
+  return saved === project || drafts?.saved(project) || window.confirm(t('discard'));
 }
 
 function save(html) {
@@ -34,17 +39,27 @@ function save(html) {
   } catch (err) { report(err); }
 }
 
+function preparing() {
+  byId('graph').inert = true;
+  byId('export-image').disabled = true;
+  readyForEdits(null);
+}
+
 function paint(svg) {
+  byId('graph').inert = false;
+  byId('export-image').disabled = false;
   show(svg);
   highlightDiagram();
+  readyForEdits(current);
 }
 
 function replace(doc, id, typing = false) {
   project = doc;
   current = project.pages.get(id);
   byId('error').hidden = true;
-  rebuild();
+  preparing();
   refresh();
+  drafts?.schedule();
   controls();
   paintTable(project, current, typing);
   clearTimeout(timer);
@@ -59,7 +74,7 @@ function replace(doc, id, typing = false) {
   }, typing ? 110 : 0);
 }
 
-const snapshot = () => ({ project, id: current.id });
+const snapshot = () => ({ project, id: current?.id });
 
 function edit(op, group) {
   if (busy || !project) return false;
@@ -88,6 +103,7 @@ function nameProject(isNew, label) {
   if (busy || !project || (isNew && !canReplace())) return false;
   togglePanel(false);
   if (isNew) {
+    drafts?.detach();
     history = new History();
     replace({ name: label, pages: blankPages(t('first')) }, 'root');
   } else if (label !== name()) {
@@ -99,75 +115,21 @@ function nameProject(isNew, label) {
 
 const name = () => project.name || t('sampleName');
 
-function button(page, active, symbol) {
-  const el = document.createElement('button');
-  const span = document.createElement('span');
-  span.textContent = page.label || t('root');
-  el.title = span.textContent;
-  if (symbol) el.append(icon(symbol));
-  el.append(span);
-  if (active) el.setAttribute('aria-current', 'page');
-  el.onclick = () => {
-    togglePanel(false);
-    if (current.id !== page.id) navigate(page.id);
-    else byId('canvas').focus();
-  };
-  return el;
-}
-
-function tree(id) {
-  const page = project.pages.get(id);
-  const row = document.createElement('li');
-  const item = button(page, id === current.id, page.parent ? 'flow' : 'home');
-  item.dataset.page = page.id;
-  row.append(item);
-  if (page.children.length) {
-    const branch = document.createElement('ul');
-    branch.append(...page.children.map(child => tree(child.id)));
-    row.append(branch);
-  }
-  return row;
-}
-
 function refresh() {
-  const path = [];
-  for (let page = current; page; page = project.pages.get(page.parent)) path.unshift(page);
-  byId('crumbs').replaceChildren();
-  for (const page of path) {
-    if (page.parent) byId('crumbs').append(icon('chevron'));
-    byId('crumbs').append(button(page, current === page, page.parent ? null : 'home'));
-  }
-  byId('crumbs').scrollLeft = byId('crumbs').scrollWidth;
-  byId('back').disabled = !current.parent;
-  byId('level').textContent = t('level', path.length);
-  byId('hint').hidden = !current.children.length;
-  byId('tree').querySelector('[aria-current]')?.removeAttribute('aria-current');
-  const active = byId('tree').querySelector('[data-page="' + current.id + '"]');
-  active.setAttribute('aria-current', 'page');
-  if (!byId('sidebar').inert) active.scrollIntoView({ block: 'nearest' });
-  const label = current.label || t('root');
-  document.title = label + ' · ' + name() + ' — DrillSpark Viewer';
-  byId('announce').textContent = label;
-}
-
-function rebuild() {
-  byId('title').textContent = name();
-  byId('example').hidden = Boolean(project.name);
-  byId('saved').hidden = !project.savedAt;
-  if (project.savedAt) {
-    const date = new Date(project.savedAt);
-    byId('saved').dateTime = date.toISOString();
-    const formatted = date.toLocaleString(document.documentElement.lang, { dateStyle: 'short', timeStyle: 'short' });
-    byId('saved').textContent = t('saved') + ' · ' + formatted;
-  }
-  byId('count').textContent = project.pages.size;
-  const list = document.createElement('ul');
-  list.append(tree('root'));
-  byId('tree').replaceChildren(list);
+  renderOutline(project, current, name(), id => {
+    togglePanel(false);
+    if (current.id !== id) navigate(id);
+    else byId('canvas').focus();
+  });
 }
 
 function report(err) {
   const msg = err instanceof ImportError ? t(err.message) + ' ' + err.file : t('failed');
+  if (byId('quick').open) {
+    byId('quick-error').textContent = msg;
+    byId('quick-error').hidden = false;
+    return;
+  }
   if (byId('connections').open) {
     byId('link-error').textContent = msg;
     byId('link-error').hidden = false;
@@ -177,7 +139,7 @@ function report(err) {
   byId('error').hidden = false;
 }
 
-async function transition(getProject, id, focus = true) {
+async function transition(getProject, id, focus = true, fromDraft = false) {
   if (busy) return;
   busy = true;
   byId('loading').hidden = false;
@@ -191,16 +153,19 @@ async function transition(getProject, id, focus = true) {
     project = next;
     current = target;
     if (changed) {
+      drafts?.detach();
       history = new History();
-      saved = project;
-      rebuild();
+      saved = fromDraft ? null : project;
+      byId('direct').setAttribute('aria-pressed', 'false');
     }
     paintTable(project, current);
     controls();
     refresh();
     paint(svg);
     if (focus) byId('canvas').focus({ preventScroll: true });
+    return true;
   } catch (err) {
+    if (fromDraft) throw err;
     report(err);
   } finally {
     busy = false;
@@ -266,7 +231,7 @@ byId('language').onclick = () => {
   if (busy) return;
   translate(document.documentElement.lang === 'ja' ? 'en' : 'ja');
   translateMode();
-  if (project) { rebuild(); transition(() => project, current.id, false); }
+  if (project) transition(() => project, current.id, false);
 };
 
 document.addEventListener('keydown', event => {
@@ -288,6 +253,12 @@ translate();
 togglePanel(false);
 setupDrop(load);
 setupSheet({ edit, navigate, move, name: nameProject, report }, webEntry);
+setupDirect(() => current, edit);
+setupImages(() => name() + (current.label ? ' - ' + current.label : ''));
+if (webEntry) drafts = setupDrafts({
+  snapshot, controls, report,
+  restore: (doc, id) => canReplace() && transition(() => doc, id, false, true),
+});
 if (webEntry) window.addEventListener('hashchange', event => {
   if (location.hash && location.hash !== '#blank') return;
   if (busy || document.querySelector('dialog[open]') || !canReplace()) {

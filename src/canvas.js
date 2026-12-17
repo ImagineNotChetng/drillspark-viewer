@@ -55,7 +55,7 @@ canvas.addEventListener('wheel', e => {
 canvas.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button || e.target.closest('button, .child, #tools')) return;
   // Capturing this press would redirect the subsequent click away from its row.
-  if (e.target.closest('.editing #diagram .node')) return;
+  if (e.target.closest('#diagram .node')) return;
   drag = { id: e.pointerId, x: e.clientX - dx, y: e.clientY - dy };
   canvas.setPointerCapture(e.pointerId);
   canvas.classList.add('panning');

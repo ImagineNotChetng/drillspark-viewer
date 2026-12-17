@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="工程表に入力して、階層のある業務フロー図を作成。登録不要で、図はブラウザ内で編集し、再編集できるHTMLとして保存できます。">
@@ -21,6 +21,7 @@
     <strong>DrillSpark</strong><span>Viewer</span>
   </div>
   <div class="actions">
+    <button id="draft" data-icon="drive" data-key="draft" class="responsive" hidden></button>
     <button id="language" data-icon="globe" data-key="language"></button>
     <button id="about" data-icon="help" data-key="about" class="symbol"></button>
     <i class="divider"></i>
@@ -87,11 +88,14 @@
     <section id="canvas" tabindex="0" aria-label="Flowchart">
       <div id="graph"></div>
       <div id="tools">
+        <button id="direct" data-key="direct" data-icon="pen" aria-pressed="false" disabled></button>
+        <i class="divider"></i>
         <button id="minus" class="symbol" data-key="minus" data-icon="minus"></button>
         <button id="scale">100%</button>
         <button id="plus" class="symbol" data-key="plus" data-icon="plus"></button>
         <i class="divider"></i>
         <button id="fit" class="symbol" data-key="fit" data-icon="fit"></button>
+        <button id="export-image" data-key="image" data-icon="picture" disabled></button>
       </div>
       <div id="hint"><span data-icon="layers"></span><span data-key="hint"></span></div>
     </section>
@@ -102,10 +106,54 @@
 </div>
 <div id="drop" data-key="drop" hidden></div>
 <div id="announce" class="sr" aria-live="polite"></div>
+<dialog id="quick" aria-label="Edit">
+  <form>
+    <div class="quick-tabs">
+      <button type="button" id="change-step" data-key="step" data-icon="pen"></button>
+      <button type="button" id="next-step" data-key="successor" data-icon="plus"></button>
+      <button type="button" class="cancel symbol" data-icon="close" data-key="cancel"></button>
+    </div>
+    <input id="source-label" autocomplete="off" required autofocus>
+    <div id="successor-fields" hidden>
+      <div id="from-label"></div>
+      <input id="new-label" autocomplete="off">
+      <input id="new-condition" autocomplete="off">
+    </div>
+    <p class="warning" id="quick-error" role="alert" hidden></p>
+    <div class="actions"><button id="quick-submit" class="primary" type="submit" data-key="apply"></button></div>
+  </form>
+</dialog>
+<dialog id="images" aria-labelledby="images-title">
+  <h2 id="images-title" data-key="imageTitle"></h2>
+  <button class="cancel symbol" data-key="close" data-icon="close"></button>
+  <p data-key="imageInfo"></p>
+  <div class="actions">
+    <button id="save-svg" type="button" class="border" data-icon="download">SVG</button>
+    <button id="save-png" type="button" class="primary" data-icon="download">PNG</button>
+  </div>
+  <p class="warning" id="image-error" role="alert" hidden data-key="imageFailed"></p>
+</dialog>
+<dialog id="drafts" aria-labelledby="draft-title">
+  <h2 id="draft-title" data-key="draftTitle"></h2>
+  <button class="cancel symbol" data-key="close" data-icon="close"></button>
+  <p data-key="draftInfo"></p>
+  <section id="draft-copy" hidden>
+    <strong id="draft-name"></strong>
+    <time id="draft-date"></time>
+    <button class="border" id="restore-draft" data-key="restore"></button>
+    <button id="delete-draft" data-key="deleteDraft" data-icon="trash"></button>
+  </section>
+  <p class="warning" id="draft-error" role="alert" hidden></p>
+  <div class="actions">
+    <button id="stop-draft" data-key="stopDraft" class="border" hidden></button>
+    <button id="enable-draft" data-key="enableDraft" class="primary" disabled></button>
+  </div>
+</dialog>
 <dialog id="info" aria-labelledby="info-title">
   <form method="dialog"><button class="symbol" data-icon="close" data-key="close"></button></form>
   <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
   <p data-key="howEdit"></p>
+  <p data-key="howDirect"></p>
   <p data-key="groupHint"></p>
   <p data-key="instructions"></p><p data-key="navigation"></p>
   <p data-key="privacy"></p>

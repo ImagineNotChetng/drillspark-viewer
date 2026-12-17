@@ -38,7 +38,7 @@ const result = await build({
 const js = result.outputFiles[0].text;
 if (/<\/script/i.test(js)) throw Error('Unsafe script end');
 const replacements = {
-  STYLE: read('src/style.css') + '\n' + read('src/sheet.css'),
+  STYLE: ['style', 'sheet', 'tools'].map(name => read('src/' + name + '.css')).join('\n'),
   PROJECT: Buffer.from(zip).toString('base64'),
   VERSION: pkg.version,
   HASH: createHash('sha256').update(js).digest('base64'),
@@ -54,6 +54,7 @@ const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 
   'src/index.html', 'src/main.js', 'src/i18n.js', 'src/style.css', 'src/diagram.js', 'src/project.js',
   'src/sheet.css', 'src/sheet.js', 'src/edit.js', 'src/files.js', 'src/groups.js', 'test/edit.test.mjs', 'test/table-browser.mjs',
   'src/fields.js', 'src/canvas.js', 'scripts/build.mjs', 'test/project.test.mjs', 'test/browser.mjs',
+  'src/outline.js', 'src/direct.js', 'src/images.js', 'src/drafts.js', 'src/tools.css', 'test/tools-browser.mjs',
   ...examples.map(file => 'example/' + file)];
 writeFileSync('dist/' + product + '-source.zip', box(sources));
 process.stdout.write(product + '.html · ' + Buffer.byteLength(page) + ' bytes\n');

@@ -131,6 +131,16 @@ function apply(sheet, op, edits, pages) {
   const row = rows[index];
   if (!row) throw new ImportError('target');
   switch (op.kind) {
+    case 'successor': {
+      if (!op.name.trim()) throw new ImportError('syntax');
+      if (rows.length >= 500) throw new ImportError('limit');
+      const next = step(nextId(), op.name.trim());
+      if (op.sourceName) row.name = op.sourceName;
+      next.group = row.group;
+      rows.splice(index + 1, 0, next);
+      row.links.push({ to: next.id, label: op.label?.trim() || '', arrow: '-->' });
+      return next.id;
+    }
     case 'name':
       row.name = op.name.trim() || row.id;
       break;

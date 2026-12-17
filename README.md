@@ -2,7 +2,7 @@
 
 **[新規フローを作成 / Start a flow](https://jackasser.github.io/drillspark-viewer/#blank)** · **[サンプルを編集 / Try the example](https://jackasser.github.io/drillspark-viewer/)**
 
-Create and edit hierarchical Mermaid flowcharts in a table. Save an editable HTML file that runs offline.
+Edit hierarchical Mermaid flowcharts in a table or on the diagram. Save an editable HTML file that runs offline.
 No account, web server, CDN or API key is required. The interface supports Japanese and English.
 
 工程表に入力すると、階層のある業務フロー図ができます。ブラウザだけで作成・編集・保存でき、共有したHTMLは受け取った人も編集できます。
@@ -19,13 +19,34 @@ Open **Start a flow** and paste step names into the first cell. Optionally inclu
 2. サンプルの「見積を作成」を「見積を作成・確認」に書き換えると、図と左の一覧も変わります。「価格区分」行の「次の工程」を押すと、接続先と分岐条件を編集できます。
 3. 紫の「見積承認」から「例外承認」へ進むと、詳細な工程も編集できます。行末の子フロー作成ボタンで新しい階層を追加できます。
 4. 自分の業務で試すときは「新規」から作成し、最初の工程名に表計算ソフトから工程名の1列、または工程名とグループの2列を貼り付けます。貼り付けた行から下を順に上書きし、足りない行を自動で追加します。最後の工程に接続先がなければ新しい行につながります。
-5. 「HTMLで保存」で全階層を1ファイルにまとめます。**手動保存です。** 次回はダウンロードした新しいHTMLを開いてください。元のファイルはそのまま残ります。
+5. 「HTMLで保存」で全階層を1ファイルにまとめます。次回はダウンロードした新しいHTMLを開いてください。元のファイルはそのまま残ります。
 
 工程名では上下キーで移動し、最終行でEnterを押すと行を追加できます。Ctrl / ⌘ + Z で元に戻し、Shiftも押すとやり直せます。子フローのある工程を削除すると配下も削除されます。操作履歴はファイルを閉じると消えます。
 
 **旧版からの移行**　以前に保存したHTMLを開いて「Markdown ZIPを保存」を選び、新版にそのZIPをドロップしてください。DrillSparkの「ファイル → エクスポート → Markdown」で書き出したZIPも開けます。
 
 Web版のURLはエディタを開くためのものです。入力した内容はURLには含まれません。共有には保存したHTMLやZIPを使い、共有前に**全階層の内容**を確認してください。受取人は図のデータを取り出せます。配布済みファイルの自動更新やアクセスの取り消しはできません。HTMLは実行可能なファイルなので、信頼できる提供元から入手してください。
+
+## 図で編集する
+
+図の下の鉛筆ボタン「図で編集」をオンにして工程を選ぶと、その場で名前を変更できます。紫の工程から詳細を開くときは鉛筆をオフにします。通常の工程はダブルクリックでも編集できます。
+
+「次の工程を追加」では、工程名と必要に応じて分岐条件を入力します。選択した工程から新しい矢印が伸び、既存の接続先も残ります。新しい工程は同じグループに入り、表では接続元の直後に表示されます。表の工程名で Ctrl / ⌘ + ↓ を押しても追加画面が開きます。Escでキャンセルできます。
+
+## 保存方法を選ぶ
+
+| 用途 | 操作 | 含まれる内容 |
+|---|---|---|
+| 後で編集する・相手に渡す | HTMLで保存 | 全階層とエディタ |
+| 別バージョンで開く | Markdown ZIPを保存 | 全階層の図 |
+| 報告書やスライドに貼る | 図の下の「画像」 | 今の階層の図全体。白背景のPNGまたは透明背景のSVG |
+| このブラウザで作業を再開する | Web版の「下書き」→「この図を自動保存」 | 全階層と最後に編集した階層の位置 |
+
+**自動保存は初期状態でオフです。** オンにした図だけをこのブラウザのIndexedDBに保存します。再訪時は「下書きを再開」を選びます。下書きは1件で、別の図に切り替えると自動保存は止まります。古いタブからの上書きも停止します。別のタブで変更された場合は、手元の図をHTMLで保存してください。
+
+下書きは暗号化されません。同じブラウザプロファイルの利用者や同じオリジンで動く他のページからアクセスできるため、共有PCや機密資料にはオフライン版を推奨します。ブラウザのデータ消去などで失われる場合があります。「自動保存を停止」は下書きを残し、「下書きを削除」は保存されている1件を削除します。ダウンロードしたHTMLからはブラウザの下書きにアクセスしません。
+
+**Diagram tools.** Turn on **Edit** below the chart and choose a step to rename it or add a connected step. Ctrl / ⌘ + ↓ in a step name opens the same action. **Image** exports this level as PNG or SVG. In the web editor, **Draft** enables optional local autosave of one project in IndexedDB. Resume it explicitly. Other users of this browser profile and other pages on this origin may access the draft. Keep a separate HTML copy for backup.
 
 ## グループで担当部署を表す
 

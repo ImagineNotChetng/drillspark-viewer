@@ -1,0 +1,60 @@
+#draft { font-size:13px; gap:6px; color:var(--sub) }
+#draft[data-status=restore] { color:var(--strong); background:var(--pale) }
+#draft[data-status=savedDraft] { color:var(--success); background:#e9f8f5 }
+#drafts,#images { width:min(94vw,430px) }
+#drafts h2,#images h2 { padding-right:26px }
+#draft-copy {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px;
+  align-items:center; border-radius:12px; background:var(--low); padding:16px;
+}
+#draft-name { grid-column:1 / -1; overflow-wrap:anywhere }
+#draft-date { color:var(--sub); font-size:12px; grid-column:1 / -1 }
+#delete-draft { color:#9f2323; font-size:12px; padding:0 5px }
+#restore-draft { justify-self:start; background:var(--surface); padding:0 10px; font-size:13px }
+#draft-copy button { margin-top:9px }
+#tools { max-width:calc(100% - 10px); white-space:nowrap; align-items:center }
+#tools .divider { flex:none }
+#direct,#export-image { font-size:13px; gap:6px }
+#tools #direct[aria-pressed=true] { background:var(--accent); color:white }
+#canvas.direct #diagram .node { cursor:text }
+#canvas.direct #diagram .node:is(:hover,:focus-visible) > :first-child { stroke:var(--accent); stroke-width:3px }
+#canvas.direct #hint { display:none }
+#quick {
+  position:fixed; margin:0; width:min(310px,94vw); inset:auto; padding:12px;
+  border-radius:14px; border:1px solid var(--line); box-shadow:0 10px 32px #10204830;
+}
+#quick::backdrop { background:#1e293b12 }
+#quick .quick-tabs { display:flex; align-items:center; gap:4px; margin-bottom:10px }
+#quick button { height:32px; padding:0 9px; font-size:13px; gap:4px }
+#quick .quick-tabs .symbol { position:static; margin-left:auto; width:30px; padding:0 }
+#quick .quick-tabs button[aria-pressed=true] { background:var(--pale); color:var(--strong) }
+#quick .quick-tabs .icon { width:15px; height:15px }
+#quick .actions { margin-top:10px }
+#quick .primary { padding:0 14px }
+#quick input { font-size:16px }
+#quick #new-condition { margin-top:7px; font-size:14px }
+#from-label { font-size:12px; color:var(--sub); margin:0 5px 8px; overflow-wrap:anywhere; max-height:55px; overflow:auto }
+dialog .warning { font-size:13px; color:#991b1b; overflow-wrap:anywhere }
+@media (min-width:760px) and (max-width:930px) {
+  header { padding:0 12px }
+  .brand span,#draft .label { display:none }
+  #draft { padding-inline:8px }
+}
+@media (max-width:1199px) {
+  #hint { display:none }
+}
+@media (max-width:420px) {
+  header { padding-inline:6px }
+  header .actions { gap:2px }
+  .brand { gap:5px }
+  .brand strong { font-size:16px }
+  #tools .divider { margin:0 2px }
+  #tools .symbol { width:31px }
+  #direct,#export-image { padding:0 6px }
+  #scale { padding:0 5px; min-width:48px }
+}
+@media (max-width:365px) {
+  #tools #export-image .label,.brand strong { display:none }
+  #quick button { font-size:12px; padding-inline:6px }
+  #draft-copy { padding:10px }
+}

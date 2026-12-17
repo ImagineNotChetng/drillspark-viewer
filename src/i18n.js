@@ -1,4 +1,24 @@
 const strings = {
+  direct: ['図で編集', 'Edit'], successor: ['次の工程を追加', 'Add next step'],
+  howDirect: [
+    '「図で編集」をオンにして工程を選ぶと、名前を変更したり次の工程をつなげたりできます。通常の工程はダブルクリックでも編集できます。工程名で Ctrl / ⌘ + ↓ を押すと次の工程を追加できます。',
+    'Turn on Edit in the diagram toolbar and select a step to rename it or connect a new step. You can also double-click a regular step. Press Ctrl / ⌘ + ↓ in a step name to add a connected step.'
+  ],
+  image: ['画像', 'Image'], imageTitle: ['図を画像で保存', 'Save diagram as image'],
+  imageInfo: ['今の階層の図全体を保存します。PNGは白い背景、SVGは透明な背景です。', 'Export this entire level. PNG has a white background and SVG is transparent.'],
+  imageFailed: ['画像を作成できません。大きな図はSVGで保存してください。', 'Image export failed. Try SVG for large diagrams.'],
+  draft: ['下書き', 'Draft'], draftTitle: ['ブラウザの下書き', 'Browser draft'],
+  draftInfo: [
+    'この図の全階層をこのブラウザに自動保存します。下書きは1件です。共有端末では他の利用者も開けます。大切な図はHTMLでも保存してください。',
+    'Autosave all levels of this project in one draft on this browser. Anyone using this browser profile can open it. Save important work as HTML too.'
+  ],
+  enableDraft: ['この図を自動保存', 'Autosave this project'], stopDraft: ['自動保存を停止', 'Stop autosave'],
+  restore: ['下書きを再開', 'Resume draft'], deleteDraft: ['下書きを削除', 'Delete draft'],
+  savingDraft: ['保存中', 'Saving'], savedDraft: ['自動保存済み', 'Autosaved'],
+  replaceDraft: ['保存済みの下書きを今の図で置き換えますか？', 'Replace the existing draft with this project?'],
+  removeDraft: ['このブラウザの下書きを削除しますか？ 開いている図は残ります。', 'Delete this browser draft? The open diagram will stay on screen.'],
+  draftConflict: ['別のタブで下書きが変更されました。自動保存を停止しました。今の図はHTMLで保存してください。', 'Another tab changed the draft. Autosave stopped. Save this project as HTML.'],
+  draftFailed: ['下書きを利用できません。今の図はHTMLで保存してください。', 'Browser draft unavailable. Save your work as HTML.'],
   new: ['新規', 'New'], create: ['作成', 'Create'], rename: ['名前を変更', 'Rename'],
   projectName: ['プロジェクト名', 'Project name'], unnamed: ['新しいフロー', 'New flow'],
   first: ['最初の工程', 'First step'], newStep: ['新しい工程', 'New step'],
@@ -29,8 +49,8 @@ const strings = {
   lean_right: ['入出力', 'Input/output'], round: ['角丸', 'Rounded'], circle: ['円', 'Circle'],
   hexagon: ['準備', 'Preparation'], doc: ['書類', 'Document'],
   howEdit: [
-    '「新規」で作成するか、工程表のセルを変更してください。「次の工程」から複数の接続先と条件を指定できます。行の右端で子フローを作れます。自動保存はありません。閉じる前にHTMLかZIPを保存してください。',
-    'Choose New or edit a step in the table. Click Next step to add paths and conditions. Use the branch icon to create a subflow. Save as HTML or ZIP before closing. There is no autosave.'
+    '工程表の「次の工程」から接続先と条件を指定できます。閉じる前にHTMLかZIPを保存してください。Web版では「下書き」から図ごとに自動保存をオンにできます。',
+    'Use Next step for branches and conditions. Save as HTML or ZIP before closing. In the web editor, choose Draft to enable browser autosave for the current project.'
   ],
   language: ['EN', '日本語'], about: ['使い方とライセンス', 'Help and licenses'],
   open: ['ファイルを開く', 'Open files'], save: ['HTMLで保存', 'Save as HTML'],
