@@ -137,6 +137,28 @@ function append(rows, nextId, name) {
   return id;
 }
 
+function insertStep(rows, index, id, op) {
+  if (!op.name.trim() || (op.shape && !shapes.includes(op.shape))) throw new ImportError('syntax');
+  if (rows.length >= 500) throw new ImportError('limit');
+  const source = rows[index];
+  if (op.sourceName) source.name = op.sourceName;
+  const next = step(id, op.name.trim());
+  next.shape = op.shape || 'square';
+  next.group = source.group;
+  const connect = parent => parent.links.push({ to: id, label: op.label?.trim() || '', arrow: '-->' });
+  if (op.kind === 'before') {
+    // Retarget every incoming edge, including multiple conditions from one parent.
+    for (const parent of rows) {
+      for (const link of parent.links) if (link.to === source.id) link.to = id;
+    }
+    next.links.push({ to: source.id, label: '', arrow: '-->' });
+  } else if (op.kind === 'parallel') {
+    for (const parent of rows) if (parent.links.some(link => link.to === source.id)) connect(parent);
+  } else connect(source);
+  rows.splice(op.kind === 'before' ? index : index + 1, 0, next);
+  return id;
+}
+
 function apply(sheet, op, edits, pages) {
   const { rows } = sheet;
   const nextId = idsFor(pages, sheet.groups);
@@ -154,16 +176,10 @@ function apply(sheet, op, edits, pages) {
   switch (op.kind) {
     case 'work':
       break;
-    case 'successor': {
-      if (!op.name.trim()) throw new ImportError('syntax');
-      if (rows.length >= 500) throw new ImportError('limit');
-      const next = step(nextId(), op.name.trim());
-      if (op.sourceName) row.name = op.sourceName;
-      next.group = row.group;
-      rows.splice(index + 1, 0, next);
-      row.links.push({ to: next.id, label: op.label?.trim() || '', arrow: '-->' });
-      return next.id;
-    }
+    case 'before':
+    case 'parallel':
+    case 'successor':
+      return insertStep(rows, index, nextId(), op);
     case 'name':
       row.name = op.name.trim() || row.id;
       break;

@@ -2,7 +2,7 @@ import { t } from './i18n.js';
 import { icon } from './diagram.js';
 import { descendants, shapes, tableFor } from './edit.js';
 import { field, tint } from './fields.js';
-import { addWorkCells, workView } from './work-fields.js';
+import { addWorkCells } from './work-fields.js';
 
 const el = id => document.getElementById(id);
 const narrow = matchMedia('(max-width: 959px)');
@@ -19,14 +19,16 @@ function button(symbol, label, action) {
   return node;
 }
 
-function setMode(open) {
+function setMode(open, wide = false) {
   document.body.classList.toggle('editing', open);
+  document.body.classList.toggle('wide', wide);
+  el('view-wide').setAttribute('aria-pressed', String(wide));
   const table = el('view-table');
   const label = t(narrow.matches ? 'table' : 'split');
   table.querySelector('.label').textContent = label;
   table.title = label;
   table.setAttribute('aria-label', label);
-  table.setAttribute('aria-pressed', String(open));
+  table.setAttribute('aria-pressed', String(open && !wide));
   el('view-graph').setAttribute('aria-pressed', String(!open));
 }
 
@@ -78,6 +80,11 @@ function highlight(id) {
   el('rows').querySelector('.selected')?.classList.remove('selected');
   rowElement(id)?.classList.add('selected');
   highlightDiagram();
+}
+
+export function revealRow(id) {
+  highlight(id);
+  rowElement(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 export function highlightDiagram() {
@@ -186,8 +193,6 @@ export function paintTable(doc, current, typing = false) {
   sheet = tableFor(page);
   if (!typing) {
     el('read-only').hidden = Boolean(sheet);
-    el('work-view').disabled = !sheet;
-    if (!sheet) workView(false);
     el('scroll-table').hidden = !sheet;
     el('rows-count').textContent = current.items.length;
     el('rows').replaceChildren(...(sheet?.rows.map(makeRow) || []));
@@ -201,8 +206,7 @@ export function paintTable(doc, current, typing = false) {
 
 export function setupSheet(actions, openTable) {
   api = actions;
-  el('flow-view').onclick = () => workView(false);
-  el('work-view').onclick = () => workView(true);
+  el('view-wide').onclick = () => setMode(true, true);
   el('view-table').onclick = () => setMode(true);
   el('view-graph').onclick = () => setMode(false);
   setMode(openTable || !narrow.matches);
@@ -250,5 +254,5 @@ export function setupSheet(actions, openTable) {
 }
 
 export function translateMode() {
-  setMode(document.body.classList.contains('editing'));
+  setMode(document.body.classList.contains('editing'), document.body.classList.contains('wide'));
 }

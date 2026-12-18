@@ -1,3 +1,5 @@
+import { positionHandles } from './handles.js';
+
 const canvas = document.getElementById('canvas');
 const graph = document.getElementById('graph');
 const display = document.getElementById('scale');
@@ -13,6 +15,7 @@ function update() {
   display.textContent = Math.round(zoom * 100) + '%';
   document.getElementById('minus').disabled = zoom <= 0.03;
   document.getElementById('plus').disabled = zoom >= 5;
+  positionHandles();
 }
 function fit() {
   fitting = true;

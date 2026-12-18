@@ -58,18 +58,15 @@
       <span id="level"></span>
       <span id="dirty" data-key="dirty" hidden></span>
       <div id="modes">
-        <button id="view-table" data-icon="grid" data-key="split"></button>
+        <button id="view-wide" data-icon="grid" data-key="wide"></button>
+        <button id="view-table" data-icon="split" data-key="split"></button>
         <button id="view-graph" data-icon="flow" data-key="diagram"></button>
       </div>
     </div>
     <div class="workspace">
     <section id="sheet" aria-labelledby="sheet-title">
       <div class="sheet-head">
-        <h2 id="sheet-title" class="sr" data-key="steps"></h2>
-        <div id="sheet-views">
-          <button id="flow-view" data-key="steps" aria-pressed="true"></button>
-          <button id="work-view" data-icon="clock" data-key="work" aria-pressed="false"></button>
-        </div>
+        <h2 id="sheet-title" data-key="steps"></h2>
         <span id="rows-count"></span>
         <button id="undo" data-key="undo" data-icon="undo" class="symbol"></button>
         <button id="redo" data-key="redo" data-icon="redo" class="symbol"></button>
@@ -92,10 +89,14 @@
         <button id="add-row" data-key="addRow" data-icon="plus"></button>
       </div>
       <div class="sheet-note" data-icon="paste" data-key="pasteHint"></div>
-      <div id="work-hint" class="sheet-note" data-icon="clock" data-key="workHint" hidden></div>
     </section>
     <section id="canvas" tabindex="0" aria-label="Flowchart">
       <div id="graph"></div>
+      <div id="handles" hidden>
+        <button data-quick-add="after" data-key="successor" data-icon="plus"></button>
+        <button data-quick-add="before" data-key="predecessor" data-icon="plus"></button>
+        <button data-quick-add="parallel" data-key="parallel" data-icon="plus"></button>
+      </div>
       <div id="tools">
         <button id="direct" data-key="direct" data-icon="pen" aria-pressed="false" disabled></button>
         <i class="divider"></i>
@@ -119,7 +120,7 @@
   <form>
     <div class="quick-tabs">
       <button type="button" id="change-step" data-key="properties" data-icon="pen"></button>
-      <button type="button" id="next-step" data-key="successor" data-icon="plus"></button>
+      <button type="button" id="next-step" data-key="addStep" data-icon="plus"></button>
       <button type="button" class="cancel symbol" data-icon="close" data-key="cancel"></button>
     </div>
     <div id="step-properties">
@@ -132,7 +133,11 @@
       <div id="quick-work" class="property-grid"></div>
     </div>
     <div id="successor-fields" hidden>
-      <div id="from-label"></div>
+      <div class="property-grid">
+        <label><span data-key="position"></span><select id="new-position"></select></label>
+        <label><span data-key="shape"></span><select id="new-shape"></select></label>
+      </div>
+      <div id="from-label" aria-live="polite"></div>
       <input id="new-label" autocomplete="off">
       <input id="new-condition" autocomplete="off">
     </div>

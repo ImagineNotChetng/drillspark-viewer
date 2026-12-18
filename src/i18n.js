@@ -1,19 +1,24 @@
 const strings = {
-  properties: ['工程情報', 'Step details'], work: ['作業情報', 'Work details'],
+  properties: ['工程情報', 'Step details'], wide: ['表のみ', 'Table'],
   duration: ['作業時間（分）', 'Time (min)'], cost: ['コスト / 回', 'Cost per run'], note: ['備考', 'Notes'],
   minutes: ['{n}分', '{n} min'], costValue: ['費用 {n}', 'Cost {n}'],
   noNote: ['備考を入力', 'Add a note'],
   badDuration: ['作業時間は0以上の分数で入力してください。', 'Enter a non-negative number of minutes.'],
   badCost: ['1回あたりのコストを0以上の数値で入力してください。', 'Enter a non-negative cost per run.'],
-  workHint: ['時間は分単位、コストは1回あたりです。空欄で設定を解除できます。', 'Use minutes and cost per run. Clear a field to unset it.'],
   howWork: [
-    '「作業情報」または「図で編集」で作業時間・コスト・備考を入力できます。時間とコストは画像にも表示されます。備考の本文はHTMLとZIPに保存されます。',
-    'Use Work details or Edit on the diagram for minutes, cost per run and notes. Images include time and cost. Full notes are saved in HTML and ZIP.'
+    '工程表と「図で編集」で作業時間・コスト・備考を入力できます。時間とコストは画像にも表示されます。備考の本文はHTMLとZIPに保存されます。',
+    'Edit minutes, cost per run and notes in the step table or on the diagram. Images include time and cost. Full notes are saved in HTML and ZIP.'
   ],
   direct: ['図で編集', 'Edit'], successor: ['次の工程を追加', 'Add next step'],
+  predecessor: ['前に工程を挿入', 'Insert before'], parallel: ['並列に工程を追加', 'Add in parallel'],
+  addStep: ['工程を追加', 'Add step'], position: ['追加位置', 'Position'],
+  after: ['次に追加', 'After'], before: ['前に挿入', 'Before'], alongside: ['並列に追加', 'Parallel'],
+  sameSource: ['「{n}」と同じ接続元から分岐します', 'Branch from the same steps as “{n}”'],
+  noSource: ['「{n}」と並ぶ独立した工程になります', 'Add a separate starting step alongside “{n}”'],
+  selectStep: ['工程を選択', 'Select step'],
   howDirect: [
-    '「図で編集」をオンにして工程を選ぶと、名前を変更したり次の工程をつなげたりできます。通常の工程はダブルクリックでも編集できます。工程名で Ctrl / ⌘ + ↓ を押すと次の工程を追加できます。',
-    'Turn on Edit in the diagram toolbar and select a step to rename it or connect a new step. You can also double-click a regular step. Press Ctrl / ⌘ + ↓ in a step name to add a connected step.'
+    '図で工程を選び、周囲の＋から前・次・並列に工程を追加できます。「図で編集」からは紫の工程も編集できます。通常の工程はダブルクリックで編集できます。表の工程名では Ctrl / ⌘ + ↓ で追加画面を開けます。',
+    'Select a step and use its + buttons to insert before, add after or add in parallel. Edit also works on purple steps. Double-click a regular step to edit it. Press Ctrl / ⌘ + ↓ in a step name to add a step.'
   ],
   image: ['画像', 'Image'], imageTitle: ['図を画像で保存', 'Save diagram as image'],
   imageInfo: ['今の階層の図全体を保存します。図上の時間とコストを含み、備考の本文は除きます。PNGは白背景、SVGは透明です。', 'Export this level with visible times and costs, excluding note contents. PNG has a white background and SVG is transparent.'],
@@ -48,7 +53,7 @@ const strings = {
     '同じグループ名を入力すると、図でひとつの枠にまとまります。空欄にするとその工程を枠から外せます。',
     'Enter the same group name to place steps in one box. Clear the name to move a step out of its group.'
   ],
-  pasteHint: ['表計算ソフトから工程名とグループをまとめて貼り付けられます', 'Paste steps and groups into a step name as two columns'],
+  pasteHint: ['工程名とグループをまとめて貼り付けできます。図の工程を選ぶと＋で追加できます。', 'Paste steps and groups, or select a step in the diagram and use + to add one.'],
   oneColumn: ['工程名の1列、または工程名とグループの2列を選んでください。工程名は必須です。', 'Paste step names with an optional second column for groups. Each step needs a name.'],
   groupRows: ['グループは既存の工程数まで、1列で貼り付けてください。', 'Paste one group column within the existing steps.'],
   discard: ['未保存の変更があります。破棄して続けますか？', 'Discard unsaved changes and continue?'],

@@ -1,6 +1,8 @@
 import { t } from './i18n.js';
 import { shapes, tableFor } from './edit.js';
 import { prepareProperties } from './work-fields.js';
+import { clearHandles, setupHandles, selectForAdd, showAddTargets } from './handles.js';
+import { revealRow } from './sheet.js';
 
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
@@ -15,10 +17,10 @@ function enabled() {
 function updateNodes() {
   canvas.classList.toggle('direct', enabled());
   for (const node of graph.querySelectorAll('g.node')) {
-    if (enabled()) {
+    if (enabled() || (!toggle.disabled && !node.classList.contains('child'))) {
       node.setAttribute('tabindex', '0');
       node.setAttribute('role', 'button');
-      node.setAttribute('aria-label', t('direct') + ' · ' + node.textContent);
+      node.setAttribute('aria-label', t(enabled() ? 'direct' : 'selectStep') + ' · ' + node.textContent);
     } else if (node.classList.contains('child')) {
       node.setAttribute('aria-label', t('enter') + ' · ' + node.textContent);
     } else {
@@ -27,8 +29,11 @@ function updateNodes() {
   }
 }
 
-export function readyForEdits(page) {
-  toggle.disabled = !page || !tableFor(page);
+export function readyForEdits(page, addedId) {
+  const sheet = page && tableFor(page);
+  toggle.disabled = !sheet;
+  if (addedId) revealRow(addedId);
+  showAddTargets(sheet?.direction, addedId);
   if (page && toggle.disabled) toggle.setAttribute('aria-pressed', 'false');
   updateNodes();
 }
@@ -44,13 +49,17 @@ function place(anchor) {
 export function setupDirect(getPage, edit) {
   toggle.onclick = () => {
     if (toggle.disabled) return;
+    clearHandles();
     toggle.setAttribute('aria-pressed', String(!enabled()));
     updateNodes();
   };
   const source = el('source-label');
   const name = el('new-label');
   const condition = el('new-condition');
-  function open(id, anchor, add) {
+  const position = el('new-position');
+  const shape = el('new-shape');
+  function open(id, anchor, placement) {
+    let add = Boolean(placement);
     const page = getPage();
     const sheet = tableFor(page);
     const row = sheet?.rows.find(r => r.id === id);
@@ -64,9 +73,22 @@ export function setupDirect(getPage, edit) {
     name.setAttribute('aria-label', name.placeholder);
     condition.setAttribute('aria-label', condition.placeholder);
     dialog.setAttribute('aria-label', t('direct'));
+    shape.replaceChildren(...shapes.map(type => new Option(t(type), type)));
+    position.replaceChildren(new Option(t('after'), 'after'), new Option(t('before'), 'before'),
+      new Option(t('alongside'), 'parallel'));
+    position.value = placement || 'after';
+    const parent = sheet.rows.some(item => item.links.some(link => link.to === id));
+    function describe() {
+      const title = source.value.trim() || row.name;
+      const mode = position.value;
+      condition.hidden = mode === 'before' || (mode === 'parallel' && !parent);
+      el('from-label').textContent = mode === 'parallel' ? t(parent ? 'sameSource' : 'noSource', title)
+        : mode === 'before' ? t('newStep') + ' → ' + title : title + ' → ' + t('newStep');
+    }
+    position.onchange = () => { describe(); place(anchor); };
     function tab(next) {
       add = next;
-      el('from-label').textContent = (source.value.trim() || row.name) + ' →';
+      describe();
       el('step-properties').hidden = next;
       source.required = !next;
       el('successor-fields').hidden = !next;
@@ -86,7 +108,8 @@ export function setupDirect(getPage, edit) {
       const value = (add ? name : source).value.trim();
       if (!value) return;
       const patch = properties();
-      const op = add ? {kind:'successor', id, name:value, label:condition.value, ...patch}
+      const kind = position.value === 'after' ? 'successor' : position.value;
+      const op = add ? {kind, id, name:value, label:condition.hidden ? '' : condition.value, shape:shape.value, ...patch}
         : {kind:'work', id, ...patch};
       if ((!add && !Object.keys(patch).length) || edit(op)) dialog.close();
       else place(anchor);
@@ -103,11 +126,13 @@ export function setupDirect(getPage, edit) {
   function select(event, node, add = false) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    open(node.dataset.id, node, add);
+    open(node.dataset.id, node, add ? 'after' : null);
   }
+  setupHandles(open);
   graph.addEventListener('click', e => {
     const node = e.target.closest('g.node');
     if (enabled() && node) select(e, node);
+    else if (node && !node.classList.contains('child')) selectForAdd(node);
   }, true);
   graph.addEventListener('dblclick', e => {
     const node = e.target.closest('g.node:not(.child)');
@@ -117,11 +142,18 @@ export function setupDirect(getPage, edit) {
     if (e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open]')) return;
     const node = e.target.closest('#graph g.node');
     const add = (e.ctrlKey || e.metaKey) && e.key === 'ArrowDown';
-    if (node && enabled() && (add || e.key === 'Enter' || e.key === ' ')) select(e, node, add);
+    if (node && !toggle.disabled && (add || e.key === 'Enter' || e.key === ' ')) {
+      if (enabled() || add) select(e, node, add);
+      else if (!node.classList.contains('child')) {
+        e.preventDefault();
+        selectForAdd(node);
+        el('handles').firstElementChild.focus({preventScroll:true});
+      }
+    }
     if (add && e.target.matches('.step-field')) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      open(e.target.closest('tr').dataset.row, e.target, true);
+      open(e.target.closest('tr').dataset.row, e.target, 'after');
     }
   }, true);
 }

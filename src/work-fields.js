@@ -48,14 +48,6 @@ export function addWorkCells(cells, index, id, current, edit) {
   });
 }
 
-export function workView(active) {
-  el('sheet').classList.toggle('work-view', active);
-  el('flow-view').setAttribute('aria-pressed', String(!active));
-  el('work-view').setAttribute('aria-pressed', String(active));
-  el('work-hint').hidden = !active;
-  el('sheet').querySelector('[data-key=pasteHint]').hidden = active;
-}
-
 export function prepareProperties(sheet, row, data, shapes) {
   const work = data || emptyWork;
   const group = sheet.groups.find(g => g.id === row.group)?.name || '';

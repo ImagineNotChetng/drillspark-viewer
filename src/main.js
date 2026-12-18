@@ -45,15 +45,15 @@ function preparing() {
   readyForEdits(null);
 }
 
-function paint(svg) {
+function paint(svg, addedId) {
   byId('graph').inert = false;
   byId('export-image').disabled = false;
   show(svg);
   highlightDiagram();
-  readyForEdits(current);
+  readyForEdits(current, addedId);
 }
 
-function replace(doc, id, typing = false) {
+function replace(doc, id, typing = false, addedId) {
   project = doc;
   current = project.pages.get(id);
   byId('error').hidden = true;
@@ -67,7 +67,7 @@ function replace(doc, id, typing = false) {
   timer = setTimeout(async () => {
     try {
       const svg = await draw(target, navigate);
-      if (target === current) paint(svg);
+      if (target === current) paint(svg, addedId);
     } catch (err) {
       if (target === current) report(err);
     }
@@ -83,7 +83,8 @@ function edit(op, group) {
     const base = group && history.group === group ? history.past.at(-1).project : project;
     const { pages, pageId, rowId } = change(base.pages, current.id, op);
     history.record(snapshot(), group);
-    replace({ name: name(), pages }, pageId, Boolean(group));
+    const addedId = ['before', 'successor', 'parallel'].includes(op.kind) ? rowId : null;
+    replace({ name: name(), pages }, pageId, Boolean(group), addedId);
     if (op.kind === 'add') focusName(rowId);
     if (op.kind === 'child') focusName(current.items[0].id);
     return true;

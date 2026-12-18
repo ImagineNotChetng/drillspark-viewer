@@ -23,7 +23,6 @@ async function start(t, mobile = false) {
   });
   await p.goto(viewer);
   if (mobile) await p.click('#view-table');
-  await p.click('#work-view');
   await p.waitForSelector(cell('duration'));
   return p;
 }
@@ -66,7 +65,6 @@ test('edit work in the table and diagram, then undo and restore the saved HTML',
   await p.click('#save');
   await download(p,'#confirm .primary','work-edited.html');
   await p.goto(saved('work-edited.html'));
-  await p.click('#work-view');
   assert.equal(await p.inputValue(cell('cost')),'0');
   assert.equal(await p.inputValue(cell('note')),'Read file\nAsk finance');
   await p.click(node());

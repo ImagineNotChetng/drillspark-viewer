@@ -19,6 +19,29 @@
 #canvas.direct #diagram .node { cursor:text }
 #canvas.direct #diagram .node:is(:hover,:focus-visible) > :first-child { stroke:var(--accent); stroke-width:3px }
 #canvas.direct #hint { display:none }
+#canvas #diagram .node.adding > :first-child { stroke:var(--accent); stroke-width:3px }
+#handles { position:absolute; inset:0; pointer-events:none }
+#handles button {
+  pointer-events:auto; position:absolute; translate:-50% -50%; padding:0;
+  width:24px; height:24px; border-radius:50%; background:var(--surface);
+  border:1.5px solid var(--accent); color:var(--accent); box-shadow:0 2px 5px #312e8133;
+}
+#handles button[data-quick-add=after],#handles button:is(:hover,:focus-visible) {
+  background:var(--accent); color:white;
+}
+#handles button .icon { width:16px; height:16px; stroke-width:2.5 }
+#handles .label {
+  display:none; position:absolute; bottom:calc(100% + 5px); font-weight:500;
+  background:var(--ink); color:white; font-size:12px; padding:4px 8px; border-radius:6px; pointer-events:none;
+}
+#handles button:is(:hover,:focus-visible) { z-index:1 }
+#handles button:is(:hover,:focus-visible) .label { display:block }
+#handles .tip-below .label { bottom:auto; top:calc(100% + 5px) }
+#handles .tip-left .label { right:0 }
+#handles .tip-right .label { left:0 }
+@media (pointer:coarse), (max-width:599px) {
+  #handles button { width:32px; height:32px }
+}
 #quick {
   position:fixed; margin:0; width:min(310px,94vw); inset:auto; padding:12px;
   border-radius:14px; border:1px solid var(--line); box-shadow:0 10px 32px #10204830;

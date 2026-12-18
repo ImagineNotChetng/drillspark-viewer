@@ -150,6 +150,38 @@ test('a connected step is one edit and keeps the original group, branches and su
   assert.equal(old.links.length, 1);
 });
 
+test('inserting before a step keeps every incoming edge label and style with the original source', () => {
+  const p = raw('flowchart LR\nA["A"] -->|Yes| B["B"]\nA -.->|Maybe| B\nC ==>|Retry| B\nB --> D\n%% note[B]: Check this');
+  const result = decode(edit(p, {kind:'before', id:'B', name:'New', shape:'doc'}));
+  const rows = root(result).rows;
+  const links = id => rows.find(r => r.id === id).links;
+  assert.deepEqual(rows.map(r => r.id), ['A','n1','B','C','D']);
+  assert.equal(rows[1].shape, 'doc');
+  assert.deepEqual(links('A'), [
+    {to:'n1',label:'Yes',arrow:'-->'}, {to:'n1',label:'Maybe',arrow:'-.->'},
+  ]);
+  assert.deepEqual(links('C'), [{to:'n1',label:'Retry',arrow:'==>'}]);
+  assert.deepEqual(links('n1'), [{to:'B',label:'',arrow:'-->'}]);
+  assert.equal(links('B')[0].to,'D');
+  assert.equal(result.get('root').work.get('B').note, 'Check this');
+  assert.equal(result.get('root').work.has('n1'),false);
+});
+
+test('a parallel step shares each incoming parent once and does not copy downstream paths', () => {
+  const p = raw('flowchart TD\nA -->|Yes| B\nA -->|Later| B\nC --> B\nB --> D');
+  const result = decode(edit(p,{kind:'parallel',id:'B',name:'Extra',label:'Also'}));
+  const rows = root(result).rows;
+  assert.deepEqual(rows.map(r => r.id), ['A','B','n1','C','D']);
+  for (const id of ['A','C']) {
+    const links = rows.find(r => r.id === id).links;
+    assert.deepEqual(links.slice(0,-1), root(p).rows.find(r => r.id === id).links);
+    assert.deepEqual(links.at(-1), {to:'n1',label:'Also',arrow:'-->'});
+  }
+  assert.deepEqual(rows[2].links,[]);
+  const independent = edit(blankPages('First'),{kind:'parallel',id:'n1',name:'Second'});
+  assert.deepEqual(root(decode(independent)).rows.map(r => r.links),[[],[]]);
+});
+
 test('history groups typing and clears abandoned redo states', () => {
   const history = new History();
   const focus = {};

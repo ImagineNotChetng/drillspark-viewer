@@ -55,6 +55,7 @@ const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 
   'src/sheet.css', 'src/sheet.js', 'src/edit.js', 'src/files.js', 'src/groups.js', 'test/edit.test.mjs', 'test/table-browser.mjs',
   'src/fields.js', 'src/canvas.js', 'scripts/build.mjs', 'test/project.test.mjs', 'test/browser.mjs',
   'src/outline.js', 'src/direct.js', 'src/images.js', 'src/drafts.js', 'src/tools.css', 'test/tools-browser.mjs',
+  'src/handles.js', 'test/add-browser.mjs',
   'src/work.js', 'src/work-fields.js', 'src/work.css', 'test/work.test.mjs', 'test/work-browser.mjs',
   ...examples.map(file => 'example/' + file)];
 writeFileSync('dist/' + product + '-source.zip', box(sources));

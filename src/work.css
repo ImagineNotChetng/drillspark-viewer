@@ -1,13 +1,3 @@
-#sheet-views { display:flex; gap:6px; align-items:center }
-#sheet-views button { font-size:14px; border-radius:8px; gap:6px; height:32px; padding-inline:10px }
-#sheet-views .icon { height:16px; width:16px }
-#sheet-views [aria-pressed=true] { color:var(--strong); background:var(--pale) }
-#sheet:not(.work-view) .work-cell,
-#sheet.work-view tr > :is(:nth-child(3),:nth-child(4),:nth-child(5),:last-child) { display:none }
-#sheet.work-view th:nth-child(2) { width:25% }
-#sheet.work-view th:nth-child(6) { width:104px; font-size:12px }
-#sheet.work-view th:nth-child(7) { width:90px; font-size:12px }
-#sheet.work-view th.work-cell { padding-inline:6px }
 .work-cell input { font-variant-numeric:tabular-nums; font-weight:500 }
 .work-note {
   font:inherit; color:var(--ink); line-height:1.5; min-width:0; width:100%; display:block;
@@ -33,22 +23,67 @@
 #quick-work .work-note { min-height:76px; max-height:28vh }
 #quick .actions .primary { height:36px }
 #diagram .has-work > text:not(:first-of-type) { font-weight:500; fill:var(--sub) }
-@media (max-width:620px) {
-  .sheet-head { padding-left:9px; gap:3px }
-  #sheet-views button { padding-inline:7px; font-size:13px }
-  #sheet.work-view tr {
-    grid-template-columns:25px minmax(0,1fr) 93px 82px;
-    grid-template-rows:38px auto;
+/* One set of fields. A wide sheet keeps all columns on a single line.
+   In split view, pair the step with its group and the destination with the type. */
+@container (max-width:934px) {
+  table,thead,tbody { display:block }
+  thead { position:sticky; top:0; z-index:1 }
+  tr {
+    display:grid; grid-template-columns:30px minmax(0,1.1fr) minmax(0,1fr) 96px 78px minmax(0,1.25fr) 40px;
+    grid-template-rows:minmax(32px,auto) minmax(32px,auto); border-bottom:1px solid var(--line);
   }
-  #sheet.work-view thead tr { grid-template-rows:36px }
-  #sheet.work-view tr > :is(th,td):nth-child(n) { grid-row:1; border-bottom:0; min-width:0 }
-  #sheet.work-view tr td:first-child { grid-row:1 / 3 }
-  #sheet.work-view tr td:nth-child(8) { grid-column:2 / -1; grid-row:2 }
-  #sheet.work-view tr th:nth-child(8) { display:none }
-  #sheet.work-view tr th:nth-child(n) { width:auto; font-size:11px; padding-inline:3px }
-  #sheet.work-view tbody tr { border-bottom:1px solid var(--line) }
-  #sheet.work-view .work-note { margin:0 4px 6px 0; background:var(--low); height:50px; padding:6px }
-  #sheet.work-view .work-note:placeholder-shown { height:36px }
-  #sheet.work-view .work-note:focus { height:84px; background:var(--surface) }
-  #step-properties :is(input,textarea,select) { font-size:16px }
+  thead tr { grid-template-rows:24px 22px; border-top:1px solid var(--line); background:var(--low) }
+  tr > :is(th,td):nth-child(n) {
+    width:auto; min-width:0; height:auto; display:flex; align-items:center; position:static;
+    grid-row:1 / 3; padding:0 3px; border:0;
+  }
+  tr > :is(th,td):first-child { justify-content:center }
+  tr > :is(th,td):nth-child(2) { grid-area:1 / 2 }
+  tr > :is(th,td):nth-child(3) { grid-area:2 / 2 }
+  tr > :is(th,td):nth-child(4) { grid-area:2 / 3 }
+  tr > :is(th,td):nth-child(5) { grid-area:1 / 3 }
+  tr > th:nth-child(n) { font-size:12px; padding-inline:6px; white-space:nowrap }
+  tr > th:is(:nth-child(3),:nth-child(4)) { color:var(--muted); font-size:11px }
+  td:last-child > div { flex-direction:column }
+  td .group-field,td select { height:25px; margin-bottom:4px; padding-inline:5px }
+  td .step-field,.destination { height:31px; font-size:13px; padding-inline:4px }
+  td input { padding-inline:4px }
+  .work-cell .work-note { padding:1px 4px; margin-block:3px; height:58px }
+  .work-cell .work-note:placeholder-shown { height:36px; padding-block:8px }
+  .work-cell .work-note:focus { height:94px }
+  .destination { font-size:12px; gap:1px }
+  .destination .icon { width:11px }
+  td .step-field { font-weight:600 }
 }
+@container (max-width:549px) {
+  tr {
+    grid-template-columns:23px minmax(0,1fr) 73px 83px 75px;
+    grid-template-rows:36px 34px auto;
+  }
+  thead tr { grid-template-rows:24px 24px }
+  tr > :is(th,td):nth-child(n) { padding-inline:2px }
+  tr > :is(th,td):first-child { grid-area:1 / 1 / -1 }
+  tr > :is(th,td):nth-child(2) { grid-area:1 / 2 / 2 / 4 }
+  tr > :is(th,td):nth-child(3) { grid-area:1 / 4 }
+  tr > :is(th,td):nth-child(4) { grid-area:2 / 3 }
+  tr > :is(th,td):nth-child(5) { grid-area:2 / 2 }
+  tr > :is(th,td):nth-child(6) { grid-area:2 / 4 }
+  tr > :is(th,td):nth-child(7) { grid-area:2 / 5 }
+  tr > td:nth-child(8) { grid-area:3 / 2 / 4 / -1; padding-right:7px }
+  tr > th:nth-child(8) { display:none }
+  tr > :is(th,td):last-child { grid-area:1 / 5; justify-content:center }
+  tr > th:nth-child(n) { font-size:11px; color:var(--sub); padding-left:5px }
+  td .group-field,td select { margin-bottom:0; font-size:11px; height:28px; padding-inline:2px }
+  td:last-child > div { flex-direction:row }
+  .work-cell .work-note { background:var(--low); margin:2px 0 6px; height:50px; padding:6px }
+  .work-cell .work-note:placeholder-shown { height:32px; min-height:32px; padding-block:6px }
+  .work-cell .work-note:focus { height:84px; background:var(--surface) }
+}
+@media (max-width:620px) {
+  .sheet-head { padding-left:12px; gap:4px }
+  #step-properties :is(input,textarea,select),#successor-fields :is(input,select) { font-size:16px }
+}
+#scroll-table { scroll-padding-top:54px }
+#successor-fields label { display:grid; min-width:0; gap:4px; font-size:12px; font-weight:600; color:var(--sub) }
+#successor-fields select { font-size:14px; font-weight:500; height:36px }
+#successor-fields #from-label { margin-top:12px }

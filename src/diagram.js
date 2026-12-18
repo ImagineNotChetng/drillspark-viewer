@@ -14,6 +14,7 @@ const icons = {
   picture: 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8a1.5 1.5 0 1 0 .01 0Z',
   drive: 'M5 4h14l3 10v5H2v-5zM2 14h20M6 16.5H7M10 16.5h1',
   grid: 'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+  split: 'M3 4h18v16H3zM12 4v16M3 10h9M3 15h9M16.5 9v6M15 9h3M15 15h3',
   undo: 'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-2',
   redo: 'm16 4 5 5-5 5m5-5H10a6 6 0 0 0 0 12h2',
   pen: 'm4 16 12-12 4 4L8 20H4zM14 6l4 4',

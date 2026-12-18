@@ -15,7 +15,7 @@ Open **Start a flow** and paste step names into the first cell. Optionally inclu
 
 ## 最初の1分
 
-1. [サンプルを編集](https://jackasser.github.io/drillspark-viewer/)を開きます。PCでは工程表と図を並べて、スマホでは「表で編集」と「図のみ」を切り替えて使えます。オフラインで使う場合は上のHTMLをダウンロードして開きます。
+1. [サンプルを編集](https://jackasser.github.io/drillspark-viewer/)を開きます。PCでは「表のみ」「表と図」「図のみ」、スマホでは「表で編集」と「図のみ」を切り替えて使えます。オフラインで使う場合は上のHTMLをダウンロードして開きます。
 2. サンプルの「見積を作成」を「見積を作成・確認」に書き換えると、図と左の一覧も変わります。「価格区分」行の「次の工程」を押すと、接続先と分岐条件を編集できます。
 3. 紫の「見積承認」から「例外承認」へ進むと、詳細な工程も編集できます。行末の子フロー作成ボタンで新しい階層を追加できます。
 4. 自分の業務で試すときは「新規」から作成し、最初の工程名に表計算ソフトから工程名の1列、または工程名とグループの2列を貼り付けます。貼り付けた行から下を順に上書きし、足りない行を自動で追加します。最後の工程に接続先がなければ新しい行につながります。
@@ -29,17 +29,27 @@ Web版のURLはエディタを開くためのものです。入力した内容�
 
 ## 作業時間・コスト・備考を編集する
 
-表の「作業情報」で「契約単価を照合」の作業時間を15分から20分に変えると、図にも反映されます。図の「図で編集」をオンにして同じ工程を選び、複数行の備考や1回あたりのコストを入力して「反映する」を押すと、表も更新されます。時間は分単位、コストは通貨記号を付けずに入力します。小数と0を使えます。空欄に戻すと未設定になります。
+工程表の各行で、工程名や接続先と一緒に作業時間、コスト、備考を編集できます。列を横に広げたいときは「表のみ」を選びます。スマホでは工程ごとに折り返して表示します。
+
+「契約単価を照合」の作業時間を15分から20分に変えると、図にも反映されます。「図で編集」をオンにして同じ工程を選び、複数行の備考や1回あたりのコストを入力して「反映する」を押すと、表も更新されます。時間は分単位、コストは通貨記号を付けずに入力します。小数と0を使えます。空欄に戻すと未設定になります。
 
 HTML・Markdown ZIP・ブラウザの下書きは備考の全文を含みます。画像には作業時間、コストと備考の有無が表示されます。備考の本文は画像に含まれません。
 
-**Work details** lets you edit minutes, cost per run and multiline notes. Choose **Edit** on the diagram and select a step to change the same fields. Zero is distinct from a blank value. HTML, ZIP and drafts include the full notes. Images show time, cost and a note indicator only. To recover work details omitted by versions before v0.5, open the original Markdown ZIP from DrillSpark.
+Edit minutes, cost per run and multiline notes directly in each row. Choose **Table** to use the full width or **Split** to see the diagram alongside the table. Choose **Edit** on the diagram and select a step to change the same fields. Zero is distinct from a blank value. HTML, ZIP and drafts include the full notes. Images show time, cost and a note indicator only. To recover work details omitted by versions before v0.5, open the original Markdown ZIP from DrillSpark.
 
 ## 図で編集する
 
 図の下の鉛筆ボタン「図で編集」をオンにして工程を選ぶと、工程名、図形の種類、グループ、作業情報をまとめて変更できます。紫の工程から詳細を開くときは鉛筆をオフにします。通常の工程はダブルクリックでも編集できます。
 
-「次の工程を追加」では、工程名と必要に応じて分岐条件を入力します。選択した工程から新しい矢印が伸び、既存の接続先も残ります。新しい工程は同じグループに入り、表では接続元の直後に表示されます。表の工程名で Ctrl / ⌘ + ↓ を押しても追加画面が開きます。Escでキャンセルできます。
+図で「価格区分」などの通常の工程を選び、周囲の＋を押します。追加位置と図形の種類を選んで工程名を入力し、Enterまたは「反映する」で確定します。新しい工程は同じグループに入り、続けて＋で追加できます。
+
+| 追加位置 | 矢印の扱い |
+| --- | --- |
+| 次に追加 | 既存の接続先を残して矢印を追加します。分岐条件も指定できます。 |
+| 前に挿入 | 元の工程に向かう矢印を、条件や線種を保って新しい工程につなぎ替えます。 |
+| 並列に追加 | 元の工程と同じ接続元から分岐します。接続元がなければ別の開始点になります。 |
+
+紫の工程は「図で編集」をオンにして選び、「＋ 工程を追加」を押します。表の工程名で Ctrl / ⌘ + ↓ を押しても追加画面が開きます。Escでキャンセルできます。
 
 ## 保存方法を選ぶ
 
@@ -54,7 +64,7 @@ HTML・Markdown ZIP・ブラウザの下書きは備考の全文を含みます�
 
 下書きは暗号化されません。同じブラウザプロファイルの利用者や同じオリジンで動く他のページからアクセスできるため、共有PCや機密資料にはオフライン版を推奨します。ブラウザのデータ消去などで失われる場合があります。「自動保存を停止」は下書きを残し、「下書きを削除」は保存されている1件を削除します。ダウンロードしたHTMLからはブラウザの下書きにアクセスしません。
 
-**Diagram tools.** Turn on **Edit** below the chart and choose a step to rename it or add a connected step. Ctrl / ⌘ + ↓ in a step name opens the same action. **Image** exports this level as PNG or SVG. In the web editor, **Draft** enables optional local autosave of one project in IndexedDB. Resume it explicitly. Other users of this browser profile and other pages on this origin may access the draft. Keep a separate HTML copy for backup.
+**Diagram tools.** Select an ordinary step and use the + buttons to insert before, add after or add in parallel. Inserting before preserves incoming conditions. Parallel steps share their predecessors. Use **Edit** and **Add step** on purple steps. Ctrl / ⌘ + ↓ in a step name opens the same action. **Image** exports this level as PNG or SVG. In the web editor, **Draft** enables optional local autosave of one project in IndexedDB. Resume it explicitly. Other users of this browser profile and other pages on this origin may access the draft. Keep a separate HTML copy for backup.
 
 ## グループで担当部署を表す
 
