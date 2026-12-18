@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://jackasser.github.io/drillspark-viewer/en/#blank"><strong>New flow</strong></a> ·
-  <a href="https://jackasser.github.io/drillspark-viewer/en/demo.mp4">31s demo</a> ·
+  <a href="https://jackasser.github.io/drillspark-viewer/en/#blank"><strong>New</strong></a> ·
+  <a href="https://jackasser.github.io/drillspark-viewer/en/demo.mp4">Demo</a> ·
   <a href="GUIDE.en.md">Guide</a> ·
-  <a href="LOCAL.en.md">Claude Code &amp; Codex</a> ·
+  <a href="LOCAL.en.md">AI tools</a> ·
   <a href="https://drillspark.io/en">DrillSpark</a>
 </p>
 
 **DrillSpark Viewer** turns spreadsheet rows into an editable Mermaid flowchart. Change a step in the diagram or the table and both views update. Share one HTML file that anyone can reopen and edit offline.
 
-[Try the order workflow](https://jackasser.github.io/drillspark-viewer/en/) · [Download the offline editor](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-en.html) · [Releases](https://github.com/jackasser/drillspark-viewer/releases)
+[Sample](https://jackasser.github.io/drillspark-viewer/en/) · [Download HTML](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-en.html) · [Releases](https://github.com/jackasser/drillspark-viewer/releases)
 
 ## What you can do
 

@@ -11,15 +11,15 @@
 
 <p align="center">
   <a href="https://jackasser.github.io/drillspark-viewer/#blank"><strong>新規作成</strong></a> ·
-  <a href="https://jackasser.github.io/drillspark-viewer/demo.mp4">31秒の動画</a> ·
-  <a href="GUIDE.md">操作ガイド</a> ·
+  <a href="https://jackasser.github.io/drillspark-viewer/demo.mp4">動画</a> ·
+  <a href="GUIDE.md">使い方</a> ·
   <a href="LOCAL.md">AI連携</a> ·
-  <a href="https://drillspark.io/ja">DrillSpark 本体</a>
+  <a href="https://drillspark.io/ja">DrillSpark</a>
 </p>
 
 **DrillSpark Viewer** は、表計算ソフトから工程を貼り付けて業務フロー図を作れるエディタです。表と図のどちらで編集しても、もう一方に反映されます。保存したHTMLを渡せば、相手もオフラインで編集できます。
 
-[受注サンプルを試す](https://jackasser.github.io/drillspark-viewer/) · [オフライン版をダウンロード](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html) · [リリース一覧](https://github.com/jackasser/drillspark-viewer/releases)
+[受注サンプル](https://jackasser.github.io/drillspark-viewer/) · [HTML版を入手](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html) · [リリース](https://github.com/jackasser/drillspark-viewer/releases)
 
 ## できること
 
