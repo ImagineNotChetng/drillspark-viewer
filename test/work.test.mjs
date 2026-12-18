@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { cleanWork } from '../src/work.js';
 import { readProject, archiveProject } from '../src/project.js';
 import { blankPages, change, tableFor, displayCode, History } from '../src/edit.js';
 import { unzipSync, strFromU8 } from 'fflate';
@@ -74,6 +75,17 @@ test('notes are data, never renderer settings, callbacks, markup or extra Markdo
   assert.deepEqual(get(p,'n1'),{duration:1.25,cost:1250.5,note});
   assert.equal(p.get('root').items.length,1);
   assert.doesNotMatch(displayCode(p.get('root'), () => 'note'), /init|<em>|click |path/);
+});
+
+test('cleanWork reads Japanese and English minute suffixes', () => {
+  for (const duration of [' 12.5 分 ', '12.5 MIN', '12.5 minutes']) {
+    assert.equal(cleanWork({duration}).duration, 12.5, duration);
+  }
+});
+
+test('cleanWork parses grouped yen amounts and rejects malformed grouping', () => {
+  assert.equal(cleanWork({cost:'1,200 円'}).cost, 1200);
+  assert.throws(() => cleanWork({cost:'12,00 円'}), {message:'badCost'});
 });
 
 test('invalid work values do not modify the valid state or accept partial updates', () => {
