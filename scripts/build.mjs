@@ -27,9 +27,6 @@ function notices(inputs) {
 const box = paths => zipSync(Object.fromEntries(paths.map(path =>
   [path, readFileSync(path)])), { mtime: new Date(2026, 0, 1), level: 9 });
 const examples = readdirSync('example').filter(name => name.endsWith('.md')).sort();
-const zip = zipSync(Object.fromEntries(examples.map(name =>
-  [name, readFileSync('example/' + name)])), { mtime: new Date(2026, 0, 1) });
-readProject([['sample.zip', zip]]);
 const result = await build({
   entryPoints: ['src/main.js'], bundle: true, write: false, minify: true,
   platform: 'browser', format: 'iife', target: 'es2022', metafile: true,
@@ -39,24 +36,49 @@ const js = result.outputFiles[0].text;
 if (/<\/script/i.test(js)) throw Error('Unsafe script end');
 const replacements = {
   STYLE: ['style', 'sheet', 'tools', 'work'].map(name => read('src/' + name + '.css')).join('\n'),
-  PROJECT: Buffer.from(zip).toString('base64'),
   VERSION: pkg.version,
   HASH: createHash('sha256').update(js).digest('base64'),
   SCRIPT: js,
   LICENSES: notices(Object.keys(result.metafile.inputs)),
 };
-const page = read('src/index.html').replace(/__([A-Z]+)__/g, (_, key) => replacements[key]);
+const template = read('src/index.html');
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/' + product + '.html', page);
-writeFileSync('dist/sample.zip', zip);
+for (const lang of ['ja', 'en']) {
+  const english = lang === 'en';
+  const suffix = english ? '-en' : '';
+  const zip = zipSync(Object.fromEntries(examples.map(name =>
+    [name, readFileSync('example' + suffix + '/' + name)])), { mtime: new Date(2026, 0, 1) });
+  readProject([['sample.zip', zip]]);
+  const values = {
+    ...replacements,
+    PROJECT: Buffer.from(zip).toString('base64'),
+    LANG: lang,
+    TITLE: english ? 'Workflow editor' : '業務フローエディタ',
+    DESCRIPTION: english
+      ? 'Create a hierarchical flowchart from a table. Edit it in your browser and share an editable HTML file. No account required.'
+      : '工程表に入力して、階層のある業務フロー図を作成。登録不要で、図はブラウザ内で編集し、再編集できるHTMLとして保存できます。',
+    GUIDE: english ? 'LOCAL.en.md' : 'LOCAL.md',
+    SITE: english ? 'en/' : '',
+  };
+  const page = template.replace(/__([A-Z]+)__/g, (_, key) => {
+    if (!Object.hasOwn(values, key)) throw Error('Unknown template field ' + key);
+    return values[key];
+  });
+  const filename = product + suffix + '.html';
+  writeFileSync('dist/' + filename, page);
+  writeFileSync('dist/sample' + suffix + '.zip', zip);
+  process.stdout.write(filename + ' · ' + Buffer.byteLength(page) + ' bytes\n');
+}
 
-const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 'package.json', 'package-lock.json',
-  // Keep the README and local guide readable offline in the source archive.
-  'media/demo-cover.png', 'media/local-workflow.png', 'media/mobile-diagram.png',
-  'media/mobile-table.png', 'media/approval-export.png', 'media/inserted-step.png',
-  'media/edit-note.png', 'media/subflow.png', 'media/confirm-removal.png',
-  'media/paste-and-insert.gif', 'media/work-details.gif', 'media/drill-down.gif',
-  'media/delete-and-undo.gif',
+// Only ship the public documentation assets. Keep local drafts out of the source archive.
+const illustrations = [
+  'banner-light.png', 'demo-cover.png', 'local-workflow.png', 'mobile-diagram.png', 'mobile-table.png',
+  'approval-export.png', 'inserted-step.png', 'edit-note.png', 'subflow.png', 'confirm-removal.png',
+  'paste-and-insert.gif', 'work-details.gif', 'drill-down.gif', 'delete-and-undo.gif',
+];
+const sources = ['LICENSE', 'NOTICE', 'README.md', 'README.en.md', 'GUIDE.md', 'GUIDE.en.md', 'LOCAL.en.md',
+  'preview.png', 'media/en/preview.png', '.gitignore', 'package.json', 'package-lock.json',
+  ...illustrations.flatMap(file => ['media/' + file, 'media/en/' + file]),
   'LOCAL.md', 'bin/drillspark.mjs', 'local/storage.mjs', 'local/flows.mjs', 'local/schema.mjs', 'local/mcp.mjs',
   'scripts/setup.mjs', 'test/local.test.mjs', 'test/local-browser.mjs',
   '.agents/skills/drillspark-local/SKILL.md', '.claude/skills/drillspark-local/SKILL.md',
@@ -66,6 +88,5 @@ const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 
   'src/outline.js', 'src/direct.js', 'src/images.js', 'src/drafts.js', 'src/tools.css', 'test/tools-browser.mjs',
   'src/handles.js', 'test/add-browser.mjs', 'src/removal.js', 'test/remove-browser.mjs',
   'src/work.js', 'src/work-fields.js', 'src/work.css', 'test/work.test.mjs', 'test/work-browser.mjs',
-  ...examples.map(file => 'example/' + file)];
+  ...examples.flatMap(file => ['example/' + file, 'example-en/' + file])];
 writeFileSync('dist/' + product + '-source.zip', box(sources));
-process.stdout.write(product + '.html · ' + Buffer.byteLength(page) + ' bytes\n');

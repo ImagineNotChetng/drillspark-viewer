@@ -1,8 +1,12 @@
-# Claude Code・Codex とローカルの業務フローを編集する
+<p align="right"><strong>日本語</strong> · <a href="LOCAL.en.md">English</a></p>
+
+# Claude Code・Codexとローカルの業務フローを編集する
+
+[トップ](README.md) · [操作ガイド](GUIDE.md)
 
 CLI、MCPサーバー、ビューアは同じ工程の編集処理を使います。作業用データは Markdown ZIP です。ブラウザで開いた図とはファイルで受け渡します。DrillSpark本体のログインやAPIキーは不要です。
 
-## HTMLの出力例 / Example output
+## HTMLの出力例
 
 ローカルのCLIとMCPを使って作成した架空の受注フローです。「見積承認」から、承認時は「見積書を送付」へ、差し戻し時は「見積作成」へ進みます。出力したHTMLを開くと、所要時間や備考をそのまま編集できます。
 
@@ -34,51 +38,57 @@ npm run setup
 
 ブラウザで編集した図は「Markdown ZIPを保存」を使って `flows/` に新しい名前で保存します。AIで編集したZIPは[Web版](https://jackasser.github.io/drillspark-viewer/)の「ファイルを開く」から読み込むか、出力したHTMLを直接開きます。ブラウザの下書きや既に配布したHTMLは自動更新されません。
 
-## CLI quick start
+## コマンドラインから操作する
 
-Run commands from the checkout. The CLI prints JSON on stdout. Errors use stderr and a nonzero exit status. Files live in `flows/` by default. Pass `--root DIR` on each invocation to choose another dedicated folder. `npm run ds -- help` also works.
+リポジトリのルートで実行します。結果は標準出力にJSONで表示されます。エラー時は標準エラー出力に理由を表示し、終了コードが0以外になります。既定の作業先は `flows/` です。ほかの専用フォルダを使う場合は毎回 `--root DIR` を付けてください。
 
 ```sh
-node bin/drillspark.mjs create orders.zip --name "Receive" --group Sales --duration 5
-node bin/drillspark.mjs add orders.zip --id n1 --name "Check" --shape diamond --duration 10
-node bin/drillspark.mjs add orders.zip --id n2 --name "Approve" --label Yes --cost 300
-node bin/drillspark.mjs update orders.zip --id n3 --note "Check terms"
-node bin/drillspark.mjs child orders.zip --id n3 --name "Verify price"
+node bin/drillspark.mjs create orders.zip --name "受付" --group 営業部 --duration 5
+node bin/drillspark.mjs add orders.zip --id n1 --name "確認" --shape diamond --duration 10
+node bin/drillspark.mjs add orders.zip --id n2 --name "承認" --label はい --cost 300
+node bin/drillspark.mjs update orders.zip --id n3 --note "契約条件を確認"
+node bin/drillspark.mjs child orders.zip --id n3 --name "単価を確認"
 node bin/drillspark.mjs read orders.zip --page n3
 node bin/drillspark.mjs analyze orders.zip
 node bin/drillspark.mjs html orders.zip --output orders.html
 ```
 
-Use returned IDs, especially after imports. The example above assumes a new file. Use `node bin/drillspark.mjs help` for all flags. For nested data pass a complete JSON object on stdin with `--json`. For example, send the following object to `node bin/drillspark.mjs update --json`. Supplying `links` replaces every outgoing link on that step.
+上の例は新規作成時のIDを使っています。実際には、読み込みや追加で返されたIDを指定します。`node bin/drillspark.mjs help` または `npm run ds -- help` でオプションを確認できます。
+
+入れ子のデータは `--json` を指定し、完全なJSONオブジェクトを標準入力から渡します。次の例を `node bin/drillspark.mjs update --json` に渡すと、指定した工程から出る矢印がすべて `links` の内容に置き換わります。
 
 ```json
-{"file":"orders.zip","id":"n2","links":[{"to":"n3","label":"Yes","arrow":"-->"},{"to":"n1","label":"Retry","arrow":"-.->"}]}
+{"file":"orders.zip","id":"n2","links":[{"to":"n3","label":"はい","arrow":"-->"},{"to":"n1","label":"再確認","arrow":"-.->"}]}
 ```
 
-## MCP and command reference
+## MCPツール一覧
 
-Start the stdio server with `node bin/drillspark.mjs mcp --root /absolute/path/to/flows`. The folder must already exist. For manual configuration, use absolute paths for both the script and the workspace. The setup command supplies both paths. There is no HTTP listener. Each MCP tool has the CLI command name prefixed with `flow_` and accepts the same fields without dashes.
+`node bin/drillspark.mjs mcp --root /absolute/path/to/flows` で標準入出力を使うサーバーが起動します。作業フォルダは事前に作成します。手動で設定する場合は、スクリプトと作業フォルダの両方に絶対パスを指定してください。セットアップを使うと両方が設定されます。HTTPの待ち受けはありません。
 
-| Tool | Behavior |
+MCPではCLIのコマンド名に `flow_` を付け、引数名の先頭のハイフンを外します。
+
+| ツール | 操作 |
 | --- | --- |
-| `flow_list` | List recognized source files. No arguments. |
-| `flow_create` | Create a new `file` with the first step's `name` and optional step fields. |
-| `flow_import` | Convert an existing `source` (.md, .mmd, .mermaid or Markdown ZIP) to a separate new ZIP `file`. The original stays intact. |
-| `flow_read` | Read `file` at `page` (default `root`). Returns level IDs, steps, links, groups, work details and revision. Use `id` for one step or `offset` and `limit` to page through results (default 50). |
-| `flow_add` | Add a named step relative to `id`. Set `position` to `after`, `before` or `parallel`. Use `label` on new branches. |
-| `flow_update` | Patch `name`, `shape`, `group`, `duration`, `cost`, `note` or `links` on `id`. Omitted fields remain unchanged. |
-| `flow_child` | Create a subflow for `id`. Set `name` for its first step. Returns the new page and step ID. |
-| `flow_delete` | Preview removal of `id` and all nested flows. Repeat with the preview's `confirm` token only after authorization. |
-| `flow_analyze` | Rank known durations and costs on a single level and count missing values. Optional `limit`, default 5. This does not measure the critical path or total elapsed time. |
-| `flow_html` | Package the complete ZIP project as a new editable `output` HTML file. |
+| `flow_list` | 読み込めるファイルを一覧表示します。引数は不要です。 |
+| `flow_create` | 新しい `file` を作り、最初の工程の `name` と任意の属性を設定します。 |
+| `flow_import` | `source` のMarkdown、MermaidまたはZIPを新しいZIP `file` に変換し、元のファイルを残します。 |
+| `flow_read` | `file` の指定階層 `page`（既定は `root`）から工程、矢印、グループ、作業情報、版を取得します。`id` で1件に絞るか、`offset` と `limit`（既定50件）で分けて読みます。 |
+| `flow_add` | `id` を基準に、`position` で後ろ（`after`）、前（`before`）、並列（`parallel`）を選びます。分岐条件は `label` に指定します。 |
+| `flow_update` | `id` の `name`、`shape`、`group`、`duration`、`cost`、`note`、`links` のうち指定した項目を変更します。 |
+| `flow_child` | `id` に子フローを作り、最初の工程を `name` で指定します。新しい階層と工程のIDが返ります。 |
+| `flow_delete` | `id` と配下の削除範囲を事前に表示します。削除の許可を得た後に、返された `confirm` を付けて再度実行します。 |
+| `flow_analyze` | 1階層の作業時間とコストを大きい順に示し、未設定の件数を数えます。`limit` は既定5件です。全体の所要時間やクリティカルパスは算出しません。 |
+| `flow_html` | ZIPの全階層を新しい編集用HTML `output` にまとめます。 |
 
-For add, update, child and delete, MCP requires the latest `revision` returned by a read or write. On the CLI use `--revision` for the same check. On conflict, read again and review the change. CLI deletion also uses a preview followed by `--confirm TOKEN`. Deleting a step removes its connections and nested flows without reconnecting adjacent steps. Keep one step per level. Local file edits have no persistent undo. Make a separate copy before destructive changes.
+MCPの追加、更新、子フロー作成、削除には直近の読み書きで返された `revision` が必要です。CLIでも `--revision` で同じ確認ができます。競合時は読み直して、変更内容を確認してください。CLIで削除するときも事前確認の後に `--confirm TOKEN` が必要です。配下と接続する矢印も削除され、前後は自動でつながりません。各階層に1工程以上を残してください。ファイル操作の履歴は保存されないので、削除前に別のコピーを残してください。
 
-Time is in minutes and cost is numeric per run. Use `null` to clear a number, `""` to clear a group or note, and `[]` to disconnect outgoing links. Zero is a recorded value. Available shapes are `square`, `diamond`, `stadium`, `round`, `cylinder`, `subroutine`, `lean_right`, `circle`, `hexagon` and `doc`. For links, supply `to` and optionally `label` and `arrow`. Default arrow is `-->`. Preserve existing arrow values when changing only a condition.
+時間は分、コストは1回あたりの数値です。数値を消すには `null`、グループや備考を消すには `""`、出る矢印をすべて消すには `[]` を使います。0は数値として保存されます。
+
+図形は `square`、`diamond`、`stadium`、`round`、`cylinder`、`subroutine`、`lean_right`、`circle`、`hexagon`、`doc` から選びます。接続には `to`、必要に応じて `label` と `arrow`（既定は `-->`）を指定します。条件だけを変える場合は既存の矢印の種類を保ちます。
 
 ## 取り扱いと制限
 
 - ローカルサーバーは指定したフォルダ直下のファイルだけを扱います。専用フォルダに必要な図だけを置いてください。フォルダやファイルへのリンク、絶対パス、上位フォルダへの移動はファイル名に使えません。作業用フォルダには書き込み可能でハードリンク対応のローカルファイルシステムを使います。
 - 同じファイルへの並行書き込みを防ぎます。強制終了で `.lock` が残った場合は書き込み中のプロセスがないことを確認してから対象のロックだけを取り除いてください。作成、取り込み、HTML出力は既存ファイルを置き換えません。
-- 別の形式で圧縮されたZIPや本体の出力は `import` で別名の編集用ZIPに変換します。ビューアが扱えない本文、装飾、クリック命令などは変換先には残りません。[ビューアの対応範囲](README.md#対応範囲)も適用されます。閲覧専用の階層では編集できず、参照できる属性も限られます。
+- 別の形式で圧縮されたZIPや本体の出力は `import` で別名の編集用ZIPに変換します。ビューアが扱えない本文、装飾、クリック命令などは変換先には残りません。[ビューアの対応範囲](GUIDE.md#対応範囲)も適用されます。閲覧専用の階層では編集できず、参照できる属性も限られます。
 - ZIPとHTMLには全階層と備考の全文が含まれます。サーバーが直接外部送信することはありませんが、AIクライアントに返した内容はクライアントの設定に従ってモデル提供元に送信される場合があります。機密情報は事前に取り除いてください。MCPのフォルダ制限はエージェント自身のシェルやファイルアクセス権限を制限しません。

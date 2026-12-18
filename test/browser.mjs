@@ -116,3 +116,21 @@ test('WebKit opens the bundled three-level example offline', async t => {
   await page.keyboard.press('Escape');
   await page.waitForSelector('#diagram [data-id=exception]');
 });
+
+test('English documentation opens the matching offline example and guide', async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, viewport: { width: 1380, height: 860 } });
+  page.setDefaultTimeout(5000);
+  await page.goto(url('dist/DrillSpark-Viewer-en.html'));
+  await page.waitForSelector('#diagram .node[data-id=approval]');
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.equal(await page.inputValue('[data-row=quote] .step-field'), 'Draft quote');
+  assert.equal(await page.inputValue('[data-row=quote] .group-field'), 'Sales');
+  assert.equal(await page.getAttribute('#save', 'aria-label'), 'Save as HTML');
+  assert.match(await page.getAttribute('#info [data-key=localGuide]', 'href'), /\/LOCAL\.en\.md$/);
+  assert.match(await page.getAttribute('#info [data-key=webViewer]', 'href'), /\/en\/$/);
+  await page.click('#diagram .node[data-id=approval]');
+  await page.waitForSelector('#diagram .node[data-id=exception]');
+  assert.equal(await page.inputValue('[data-row=exception] .step-field'), 'Exception');
+});
