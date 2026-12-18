@@ -191,6 +191,7 @@ export function paintTable(doc, current, typing = false) {
   project = doc;
   page = current;
   sheet = tableFor(page);
+  if (selectedId && !sheet?.rows.some(r => r.id === selectedId)) selectedId = null;
   if (!typing) {
     el('read-only').hidden = Boolean(sheet);
     el('scroll-table').hidden = !sheet;
@@ -212,13 +213,8 @@ export function setupSheet(actions, openTable) {
   setMode(openTable || !narrow.matches);
   narrow.addEventListener('change', () => setMode(!narrow.matches));
   el('add-row').onclick = () => api.edit({ kind: 'add', name: t('newStep') });
-  el('undo').onclick = () => api.move(false);
-  el('redo').onclick = () => api.move(true);
-  el('graph').addEventListener('click', event => {
-    if (!document.body.classList.contains('editing')) return;
-    const node = event.target.closest('g.node:not(.child)');
-    if (node) focusName(node.dataset.id);
-  });
+  el('graph-undo').onclick = el('undo').onclick = () => api.move(false);
+  el('graph-redo').onclick = el('redo').onclick = () => api.move(true);
   function nameDialog(isNew) {
     const dialog = el('document-name');
     const input = el('project-input');

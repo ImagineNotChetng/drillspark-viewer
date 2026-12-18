@@ -19,7 +19,8 @@
 #canvas.direct #diagram .node { cursor:text }
 #canvas.direct #diagram .node:is(:hover,:focus-visible) > :first-child { stroke:var(--accent); stroke-width:3px }
 #canvas.direct #hint { display:none }
-#canvas #diagram .node.adding > :first-child { stroke:var(--accent); stroke-width:3px }
+#canvas #diagram .node[role=button]:focus { outline:none }
+#canvas #diagram .node:is(.adding,:focus-visible) > :first-child { stroke:var(--accent); stroke-width:3px }
 #handles { position:absolute; inset:0; pointer-events:none }
 #handles button {
   pointer-events:auto; position:absolute; translate:-50% -50%; padding:0;
@@ -39,6 +40,45 @@
 #handles .tip-below .label { bottom:auto; top:calc(100% + 5px) }
 #handles .tip-left .label { right:0 }
 #handles .tip-right .label { left:0 }
+#handles #remove-node {
+  color:#b42318; background:var(--surface); border-color:#dc665d;
+  box-shadow:0 2px 5px #7f1d1d24;
+}
+#handles #remove-node .icon { width:14px; height:14px; stroke-width:2 }
+#handles #remove-node:is(:hover,:focus-visible),#confirm-remove { background:#b42318; color:white }
+#confirm-remove { padding:0 14px }
+#confirm-remove:hover { background:#951b12 }
+#quick #quick-remove { margin-right:auto; color:#b42318 }
+#quick #quick-remove:enabled:hover { background:#fff0ee }
+#quick #quick-remove .icon { width:16px; height:16px }
+#remove-step { width:min(92vw,426px); padding:24px }
+#remove-name {
+  display:block; background:var(--low); margin:16px 0 12px; border-radius:8px;
+  font-size:16px; padding:10px 12px; overflow-wrap:anywhere; max-height:22dvh; overflow:auto;
+}
+#remove-impact { padding-left:20px; list-style:disc; color:var(--sub) }
+#remove-impact li { margin-block:6px; line-height:1.65 }
+#remove-description p { font-size:13px; margin:10px 0 0 }
+#graph-history { display:flex; flex:none; gap:2px; margin-left:6px }
+#graph-history button { width:32px; height:32px }
+.editing #graph-history { display:none }
+.project-links { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:12px }
+.project-links a {
+  text-decoration:none; color:var(--strong); padding:6px 0; display:inline-flex;
+  align-items:center; gap:3px; font-size:13px; font-weight:600; white-space:nowrap;
+}
+.project-links a::after { content:""; width:10px; height:10px; background:var(--muted);
+  clip-path:polygon(18% 0,100% 0,100% 82%,85% 82%,85% 25%,13% 97%,3% 87%,75% 15%,18% 15%);
+}
+.project-links a:hover { text-decoration:underline; text-underline-offset:3px }
+.project-links a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:3px }
+footer .project-links { border-top:1px solid var(--line); padding:8px 5px 0; gap:2px 14px }
+footer .project-links a { font-size:12px }
+@media (max-width:620px) {
+  #graph-history { margin-left:0; gap:0 }
+  #graph-history button { width:28px }
+  #remove-step { padding:20px }
+}
 @media (pointer:coarse), (max-width:599px) {
   #handles button { width:32px; height:32px }
 }
@@ -65,6 +105,7 @@ dialog .warning { font-size:13px; color:#991b1b; overflow-wrap:anywhere }
 }
 @media (max-width:1199px) {
   #hint { display:none }
+  .project-line { padding-right:35px }
 }
 @media (max-width:420px) {
   header { padding-inline:6px }

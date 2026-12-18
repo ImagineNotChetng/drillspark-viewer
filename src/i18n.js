@@ -1,4 +1,14 @@
 const strings = {
+  official: ['DrillSpark 本体', 'DrillSpark'], webViewer: ['Web版', 'Web editor'],
+  deleteStep: ['工程を削除', 'Delete step'], removeTitle: ['この工程を削除しますか？', 'Delete this step?'],
+  removeEdges: ['この工程につながる矢印を{n}本削除します。前後の工程は自動でつながりません。', 'Remove {n} connected arrows. The remaining steps will not be reconnected.'],
+  removeWork: ['この工程に入力した作業情報も削除します。', 'Also remove the work details for this step.'],
+  removeChildren: ['配下の子フローもすべて削除します（{n}件）。', 'Also delete all nested flows ({n}).'],
+  restoreHint: ['削除後は「元に戻す」で復元できます。', 'Use Undo to restore this step after deletion.'],
+  howRemove: [
+    '工程を選び、ごみ箱または Delete / Backspace で削除を確認します。右クリックまたは「図で編集」からも削除できます。図には1工程以上残してください。',
+    'Select a step and use the trash button, Delete or Backspace to review its removal. You can also right-click a step or use Edit. Keep at least one step in each flow.'
+  ],
   properties: ['工程情報', 'Step details'], wide: ['表のみ', 'Table'],
   duration: ['作業時間（分）', 'Time (min)'], cost: ['コスト / 回', 'Cost per run'], note: ['備考', 'Notes'],
   minutes: ['{n}分', '{n} min'], costValue: ['費用 {n}', 'Cost {n}'],
@@ -124,6 +134,9 @@ export const t = (key, n = '') => strings[key][locale === 'ja' ? 0 : 1].replace(
 
 export function translate(lang = locale) {
   locale = document.documentElement.lang = lang;
+  for (const link of document.querySelectorAll('a[data-key=official]')) {
+    link.href = locale === 'ja' ? 'https://drillspark.io/ja' : 'https://drillspark.io/en';
+  }
   for (const el of document.querySelectorAll('[data-key]')) {
     const text = t(el.dataset.key);
     if (el.matches('button')) {

@@ -47,6 +47,10 @@
     <footer>
       <button id="zip" data-key="zip" data-icon="archive"></button>
       <p><span data-icon="shield"></span><span data-key="local"></span></p>
+      <nav class="project-links">
+        <a href="https://drillspark.io/ja" data-key="official" target="_blank" rel="noopener noreferrer"></a>
+        <a href="https://github.com/jackasser/drillspark-viewer" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
     </footer>
   </aside>
   <button id="shade" data-key="close" hidden tabindex="-1"></button>
@@ -57,6 +61,10 @@
       <nav id="crumbs" aria-label="Location"></nav>
       <span id="level"></span>
       <span id="dirty" data-key="dirty" hidden></span>
+      <div id="graph-history">
+        <button id="graph-undo" data-key="undo" data-icon="undo" class="symbol" disabled></button>
+        <button id="graph-redo" data-key="redo" data-icon="redo" class="symbol" disabled></button>
+      </div>
       <div id="modes">
         <button id="view-wide" data-icon="grid" data-key="wide"></button>
         <button id="view-table" data-icon="split" data-key="split"></button>
@@ -96,6 +104,7 @@
         <button data-quick-add="after" data-key="successor" data-icon="plus"></button>
         <button data-quick-add="before" data-key="predecessor" data-icon="plus"></button>
         <button data-quick-add="parallel" data-key="parallel" data-icon="plus"></button>
+        <button id="remove-node" data-key="deleteStep" data-icon="trash" hidden></button>
       </div>
       <div id="tools">
         <button id="direct" data-key="direct" data-icon="pen" aria-pressed="false" disabled></button>
@@ -142,8 +151,23 @@
       <input id="new-condition" autocomplete="off">
     </div>
     <p class="warning" id="quick-error" role="alert" hidden></p>
-    <div class="actions"><button id="quick-submit" class="primary" type="submit" data-key="apply"></button></div>
+    <div class="actions">
+      <button id="quick-remove" type="button" data-icon="trash" data-key="deleteStep"></button>
+      <button id="quick-submit" class="primary" type="submit" data-key="apply"></button>
+    </div>
   </form>
+</dialog>
+<dialog id="remove-step" aria-labelledby="remove-title" aria-describedby="remove-description">
+  <h2 id="remove-title" data-key="removeTitle"></h2>
+  <div id="remove-description">
+    <strong id="remove-name"></strong>
+    <ul id="remove-impact"></ul>
+    <p data-key="restoreHint"></p>
+  </div>
+  <div class="actions">
+    <button type="button" class="cancel border" data-key="cancel" autofocus></button>
+    <button type="button" id="confirm-remove" data-icon="trash" data-key="deleteStep"></button>
+  </div>
 </dialog>
 <dialog id="images" aria-labelledby="images-title">
   <h2 id="images-title" data-key="imageTitle"></h2>
@@ -174,8 +198,14 @@
 <dialog id="info" aria-labelledby="info-title">
   <form method="dialog"><button class="symbol" data-icon="close" data-key="close"></button></form>
   <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
+  <nav class="project-links">
+    <a href="https://drillspark.io/ja" data-key="official" target="_blank" rel="noopener noreferrer"></a>
+    <a href="https://jackasser.github.io/drillspark-viewer/" data-key="webViewer" target="_blank" rel="noopener noreferrer"></a>
+    <a href="https://github.com/jackasser/drillspark-viewer" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </nav>
   <p data-key="howEdit"></p>
   <p data-key="howDirect"></p>
+  <p data-key="howRemove"></p>
   <p data-key="howWork"></p>
   <p data-key="groupHint"></p>
   <p data-key="instructions"></p><p data-key="navigation"></p>

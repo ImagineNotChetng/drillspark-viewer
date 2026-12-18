@@ -1,5 +1,6 @@
 import { renderOutline } from './outline.js';
 import { setupDirect, readyForEdits } from './direct.js';
+import { setupRemoval } from './removal.js';
 import { setupImages } from './images.js';
 import { setupDrafts } from './drafts.js';
 import { openFiles, ImportError } from './project.js';
@@ -18,8 +19,8 @@ function controls() {
   const dirty = saved !== project && !drafts?.saved(project);
   drafts?.label();
   byId('dirty').hidden = !dirty;
-  byId('undo').disabled = !history.past.length;
-  byId('redo').disabled = !history.future.length;
+  byId('graph-undo').disabled = byId('undo').disabled = !history.past.length;
+  byId('graph-redo').disabled = byId('redo').disabled = !history.future.length;
   window.onbeforeunload = dirty ? e => {
     e.preventDefault();
     e.returnValue = true;
@@ -254,7 +255,7 @@ translate();
 togglePanel(false);
 setupDrop(load);
 setupSheet({ edit, navigate, move, name: nameProject, report }, webEntry);
-setupDirect(() => current, edit);
+setupDirect(() => current, edit, setupRemoval(snapshot, edit));
 setupImages(() => name() + (current.label ? ' - ' + current.label : ''));
 if (webEntry) drafts = setupDrafts({
   snapshot, controls, report,

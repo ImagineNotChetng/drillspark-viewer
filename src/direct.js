@@ -1,7 +1,7 @@
 import { t } from './i18n.js';
 import { shapes, tableFor } from './edit.js';
 import { prepareProperties } from './work-fields.js';
-import { clearHandles, setupHandles, selectForAdd, showAddTargets } from './handles.js';
+import { clearHandles, setupHandles, selectForAdd, showAddTargets, pinnedNode } from './handles.js';
 import { revealRow } from './sheet.js';
 
 const el = id => document.getElementById(id);
@@ -32,6 +32,7 @@ function updateNodes() {
 export function readyForEdits(page, addedId) {
   const sheet = page && tableFor(page);
   toggle.disabled = !sheet;
+  el('remove-node').disabled = !sheet || sheet.rows.length < 2;
   if (addedId) revealRow(addedId);
   showAddTargets(sheet?.direction, addedId);
   if (page && toggle.disabled) toggle.setAttribute('aria-pressed', 'false');
@@ -46,7 +47,7 @@ function place(anchor) {
   dialog.style.top = Math.max(8, Math.min(top, innerHeight - dialog.offsetHeight - 8)) + 'px';
 }
 
-export function setupDirect(getPage, edit) {
+export function setupDirect(getPage, edit, remove) {
   toggle.onclick = () => {
     if (toggle.disabled) return;
     clearHandles();
@@ -64,6 +65,10 @@ export function setupDirect(getPage, edit) {
     const sheet = tableFor(page);
     const row = sheet?.rows.find(r => r.id === id);
     if (!row || dialog.open) return;
+    const trash = el('quick-remove');
+    trash.disabled = sheet.rows.length < 2;
+    trash.title = t(trash.disabled ? 'lastRow' : 'deleteStep');
+    trash.onclick = () => remove(id);
     const properties = prepareProperties(sheet, row, page.work.get(id), shapes);
     source.value = row.name;
     source.setAttribute('aria-label', t('step'));
@@ -90,6 +95,7 @@ export function setupDirect(getPage, edit) {
       add = next;
       describe();
       el('step-properties').hidden = next;
+      trash.hidden = next;
       source.required = !next;
       el('successor-fields').hidden = !next;
       name.required = next;
@@ -126,14 +132,24 @@ export function setupDirect(getPage, edit) {
   function select(event, node, add = false) {
     event.preventDefault();
     event.stopImmediatePropagation();
+    clearHandles();
+    revealRow(node.dataset.id);
     open(node.dataset.id, node, add ? 'after' : null);
   }
-  setupHandles(open);
+  setupHandles(open, remove);
   graph.addEventListener('click', e => {
     const node = e.target.closest('g.node');
     if (enabled() && node) select(e, node);
-    else if (node && !node.classList.contains('child')) selectForAdd(node);
+    else if (node && !toggle.disabled && !node.classList.contains('child')) {
+      selectForAdd(node);
+      revealRow(node.dataset.id);
+      node.focus({preventScroll:true});
+    }
   }, true);
+  graph.addEventListener('contextmenu', e => {
+    const node = e.target.closest('g.node');
+    if (node && !toggle.disabled) select(e, node);
+  });
   graph.addEventListener('dblclick', e => {
     const node = e.target.closest('g.node:not(.child)');
     if (!toggle.disabled && node) select(e, node);
@@ -141,11 +157,21 @@ export function setupDirect(getPage, edit) {
   document.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open]')) return;
     const node = e.target.closest('#graph g.node');
+    const target = e.target.closest('#handles button') ? pinnedNode() : node;
+    if (target && !toggle.disabled && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        if (!e.repeat && !el('remove-node').disabled) remove(target.dataset.id);
+        return;
+      }
+      if (e.key === 'F2') return select(e, target);
+    }
     const add = (e.ctrlKey || e.metaKey) && e.key === 'ArrowDown';
     if (node && !toggle.disabled && (add || e.key === 'Enter' || e.key === ' ')) {
       if (enabled() || add) select(e, node, add);
       else if (!node.classList.contains('child')) {
         e.preventDefault();
+        revealRow(node.dataset.id);
         selectForAdd(node);
         el('handles').firstElementChild.focus({preventScroll:true});
       }

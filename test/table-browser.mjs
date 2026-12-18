@@ -96,7 +96,8 @@ test('web opens the table on phones and can switch from the sample to a blank fl
 test('edit labels and conditions on the sample, undo and restore a deleted subtree', async t => {
   const page = await launch(t);
   await page.click('#diagram [data-id=review]');
-  assert.equal(await page.locator(name('review') + ':focus').count(), 1);
+  assert.equal(await page.locator('[data-row=review].selected').count(), 1);
+  assert.equal(await page.locator('#diagram .node[data-id=review]:focus').count(), 1);
   await page.fill(name('approval'), 'Check 10% + 0');
   await page.waitForSelector('#diagram [data-id=approval] text:text-is("Check 10% + 0")');
   assert.equal(await page.textContent('#tree [data-page=approval]'), 'Check 10% + 0');

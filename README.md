@@ -2,6 +2,8 @@
 
 **[新規フローを作成 / Start a flow](https://jackasser.github.io/drillspark-viewer/#blank)** · **[サンプルを編集 / Try the example](https://jackasser.github.io/drillspark-viewer/)**
 
+[DrillSpark 本体](https://drillspark.io/ja) · [DrillSpark in English](https://drillspark.io/en) · [GitHub](https://github.com/jackasser/drillspark-viewer) · [リリース / Releases](https://github.com/jackasser/drillspark-viewer/releases)
+
 Edit hierarchical Mermaid flowcharts in a table or on the diagram. Save an editable HTML file that runs offline.
 No account, web server, CDN or API key is required. The interface supports Japanese and English.
 
@@ -50,6 +52,16 @@ Edit minutes, cost per run and multiline notes directly in each row. Choose **Ta
 | 並列に追加 | 元の工程と同じ接続元から分岐します。接続元がなければ別の開始点になります。 |
 
 紫の工程は「図で編集」をオンにして選び、「＋ 工程を追加」を押します。表の工程名で Ctrl / ⌘ + ↓ を押しても追加画面が開きます。Escでキャンセルできます。
+
+### 図から工程を削除する
+
+通常の工程を選ぶと、周囲の＋と一緒に赤いごみ箱が表示されます。ごみ箱を押し、対象の工程名と削除範囲を確認して「工程を削除」を押します。図で選んだ工程は表でも強調され、フォーカスは図に残ります。Delete / Backspace で削除の確認、F2 で編集ができます。
+
+紫の工程は右クリックするか、「図で編集」をオンにして選ぶと「工程を削除」が使えます。削除するとその工程の作業情報、接続する矢印、配下の子フローも削除されます。前後の工程は自動ではつながりません。各階層には1工程以上残してください。「図のみ」でも上部の「元に戻す」で復元できます。
+
+**Delete a step.** Select an ordinary step and press its red trash button, Delete or Backspace. Review the affected arrows, work details and subflows before confirming. Right-click or use **Edit** on a purple step. F2 opens step details. Adjacent steps stay disconnected. Use **Undo** to restore the entire change, including in diagram-only mode. Each level needs at least one step.
+
+左メニューの下部とヘルプから本体とGitHubを別タブで開けます。ヘルプの「Web版」からは公開エディタに移動できます。保存したHTMLでも同じリンクを利用できます。リンクには編集中の図やファイル名は含まれません。
 
 ## 保存方法を選ぶ
 

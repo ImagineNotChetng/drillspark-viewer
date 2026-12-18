@@ -3,6 +3,7 @@
 const canvas = document.getElementById('canvas');
 const graph = document.getElementById('graph');
 const handles = document.getElementById('handles');
+const trash = document.getElementById('remove-node');
 const direct = document.getElementById('direct');
 const tools = document.getElementById('tools');
 const axes = { TB: [0,1], TD: [0,1], BT: [0,-1], LR: [1,0], RL: [-1,0] };
@@ -43,18 +44,22 @@ export function positionHandles() {
     }, 0);
     return {left, top, overlap};
   }
+  let side = 1;
   for (const button of handles.children) {
+    if (button.hidden) continue;
     const kind = button.dataset.quickAdd;
-    const [vx, vy] = kind === 'parallel' ? [Math.abs(dy), Math.abs(dx)]
+    const [vx, vy] = button === trash ? [-side * Math.abs(dy), -side * Math.abs(dx)]
+      : kind === 'parallel' ? [Math.abs(dy), Math.abs(dx)]
       : kind === 'before' ? [-dx, -dy] : [dx, dy];
     let best = place(vx, vy, 0);
     if (best.overlap && kind === 'parallel') {
       const other = place(-vx, -vy, 0);
-      if (other.overlap < best.overlap) best = other;
+      if (other.overlap < best.overlap) { best = other; side = -1; }
     }
     for (const offset of [gap*2, -gap*2, gap*3, -gap*3]) {
       if (!best.overlap) break;
-      const candidate = place(vx, vy, offset);
+      const sign = kind === 'parallel' ? side : 1;
+      const candidate = place(vx * sign, vy * sign, offset);
       if (candidate.overlap < best.overlap) best = candidate;
     }
     const { left, top } = best;
@@ -86,7 +91,12 @@ export function selectForAdd(node, lock = true) {
   active = node;
   active.classList.add('adding');
   pinned = lock;
+  trash.hidden = !lock || trash.disabled;
   positionHandles();
+}
+
+export function pinnedNode() {
+  return pinned && active?.isConnected ? active : null;
 }
 
 export function showAddTargets(dir, addedId) {
@@ -98,8 +108,12 @@ export function showAddTargets(dir, addedId) {
   node?.focus({ preventScroll:true });
 }
 
-export function setupHandles(open) {
-  for (const button of handles.children) {
+export function setupHandles(open, remove) {
+  trash.onclick = () => {
+    const node = pinnedNode();
+    if (node && !direct.disabled) remove(node.dataset.id);
+  };
+  for (const button of handles.querySelectorAll('[data-quick-add]')) {
     button.onclick = () => {
       if (!active || direct.disabled) return;
       pinned = true;
@@ -109,19 +123,19 @@ export function setupHandles(open) {
   }
   // Hover previews also work for purple nodes, where a click opens the child.
   canvas.addEventListener('pointerover', e => {
-    if (e.pointerType !== 'mouse' || direct.disabled || e.buttons) return;
+    if (pinned || e.pointerType !== 'mouse' || direct.disabled || e.buttons) return;
     stopTimers();
     const node = e.target.closest('#graph g.node');
-    if (node && node !== active) hover = setTimeout(() => selectForAdd(node, false), pinned ? 350 : 135);
-    else if (!pinned && !node && !handles.contains(e.target)) leave = setTimeout(clearHandles, 220);
+    if (node && node !== active) hover = setTimeout(() => selectForAdd(node, false), 135);
+    else if (!node && !handles.contains(e.target)) leave = setTimeout(clearHandles, 220);
   });
   canvas.addEventListener('pointerleave', () => { if (!pinned) clearHandles(); });
   document.addEventListener('pointerdown', e => {
-    if (!e.target.closest('#graph .node, #handles, #tools, #quick')) clearHandles();
+    if (!e.target.closest('#graph .node, #handles, #tools, #quick, #remove-step')) clearHandles();
   }, true);
   document.addEventListener('keydown', e => {
     if (!active || e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-    if (handles.contains(e.target)) active.focus({ preventScroll:true });
+    if (handles.contains(e.target) || active.contains(e.target)) canvas.focus({ preventScroll:true });
     clearHandles();
     e.stopImmediatePropagation();
   }, true);
