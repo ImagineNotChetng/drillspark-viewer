@@ -1,6 +1,6 @@
 {
   "name": "drillspark-viewer",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "An offline table editor and viewer for hierarchical Mermaid flowcharts",
   "license": "Apache-2.0",
@@ -9,16 +9,20 @@
     "node": ">=22"
   },
   "scripts": {
+    "ds": "node bin/drillspark.mjs",
+    "setup": "npm run build && node scripts/setup.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
-    "test:e2e": "npm run build && node --test --test-concurrency=2 test/browser.mjs test/table-browser.mjs test/tools-browser.mjs test/work-browser.mjs test/add-browser.mjs test/remove-browser.mjs"
+    "test:e2e": "npm run build && node --test --test-concurrency=2 test/browser.mjs test/table-browser.mjs test/tools-browser.mjs test/work-browser.mjs test/add-browser.mjs test/remove-browser.mjs test/local-browser.mjs"
   },
   "dependencies": {
     "@mermaid-js/core": "13.0.0",
     "@mermaid-js/diagram-flowchart": "13.0.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "dompurify": "3.5.1",
     "fflate": "0.8.4",
-    "mermaid": "13.0.0"
+    "mermaid": "13.0.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

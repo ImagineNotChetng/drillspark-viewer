@@ -1,4 +1,9 @@
 const strings = {
+  localGuide: ['AI連携の手順', 'Local tools guide'],
+  localTools: [
+    'Claude CodeやCodexと図を受け渡すには、Markdown ZIPを保存し、ローカルの作業フォルダに置きます。編集後のZIPは「ファイルを開く」で読み込みます。',
+    'To work with Claude Code or Codex, save a Markdown ZIP to the local workspace. Use Open files to load the edited ZIP.'
+  ],
   official: ['DrillSpark 本体', 'DrillSpark'], webViewer: ['Web版', 'Web editor'],
   deleteStep: ['工程を削除', 'Delete step'], removeTitle: ['この工程を削除しますか？', 'Delete this step?'],
   removeEdges: ['この工程につながる矢印を{n}本削除します。前後の工程は自動でつながりません。', 'Remove {n} connected arrows. The remaining steps will not be reconnected.'],

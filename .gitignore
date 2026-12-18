@@ -1,3 +1,6 @@
 /dist/
 /node_modules/
 /test-results/
+/flows/
+/.mcp.json
+/.codex/config.toml

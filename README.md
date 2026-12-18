@@ -4,6 +4,8 @@
 
 [DrillSpark 本体](https://drillspark.io/ja) · [DrillSpark in English](https://drillspark.io/en) · [GitHub](https://github.com/jackasser/drillspark-viewer) · [リリース / Releases](https://github.com/jackasser/drillspark-viewer/releases)
 
+**[Claude Code・Codexで操作する / Local CLI and MCP guide](LOCAL.md)**
+
 Edit hierarchical Mermaid flowcharts in a table or on the diagram. Save an editable HTML file that runs offline.
 No account, web server, CDN or API key is required. The interface supports Japanese and English.
 
@@ -14,6 +16,24 @@ No account, web server, CDN or API key is required. The interface supports Japan
 Open **Start a flow** and paste step names into the first cell. Optionally include a second column with department names. Steps in the same group appear in one box. Choose **EN** for English controls. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The web address opens the editor and does not carry your changes. The example documents are in Japanese.
 
 ![A sample order workflow with a step table, interactive chart and navigation tree](preview.png)
+
+## Claude Code・Codexで業務フローを編集する
+
+Node.js 22以上でこのリポジトリを開き、次のコマンドを実行します。エディタだけを使う場合はインストール不要です。
+
+```sh
+npm ci
+npm run setup
+node bin/drillspark.mjs create sales.zip --name "受付" --duration 5
+node bin/drillspark.mjs add sales.zip --id n1 --name "見積作成" --duration 20
+node bin/drillspark.mjs html sales.zip --output sales.html
+```
+
+`flows/` に編集用のZIPと単独で開けるHTMLができます。セットアップ後、このフォルダの親にあたるリポジトリでClaude CodeまたはCodexを起動し、必要に応じてプロジェクトのMCP設定を承認します。CLIはMCP接続なしでも使えます。
+
+> drillspark-localでsales.zipを読み、見積作成の前に「単価照合」を追加して。所要時間は10分。変更後の図をsales-review.htmlに保存して。
+
+The optional [CLI, local MCP server and agent skills](LOCAL.md) work on files in a dedicated folder. Run `npm ci` and `npm run setup` in the checkout, then open it in your coding agent. The server does not connect to the DrillSpark cloud or synchronize browser tabs. Tool results can include notes that your AI client sends to its provider.
 
 ## 最初の1分
 
