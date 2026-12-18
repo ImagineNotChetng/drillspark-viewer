@@ -51,6 +51,12 @@ writeFileSync('dist/' + product + '.html', page);
 writeFileSync('dist/sample.zip', zip);
 
 const sources = ['LICENSE', 'NOTICE', 'README.md', 'preview.png', '.gitignore', 'package.json', 'package-lock.json',
+  // Keep the README and local guide readable offline in the source archive.
+  'media/demo-cover.png', 'media/local-workflow.png', 'media/mobile-diagram.png',
+  'media/mobile-table.png', 'media/approval-export.png', 'media/inserted-step.png',
+  'media/edit-note.png', 'media/subflow.png', 'media/confirm-removal.png',
+  'media/paste-and-insert.gif', 'media/work-details.gif', 'media/drill-down.gif',
+  'media/delete-and-undo.gif',
   'LOCAL.md', 'bin/drillspark.mjs', 'local/storage.mjs', 'local/flows.mjs', 'local/schema.mjs', 'local/mcp.mjs',
   'scripts/setup.mjs', 'test/local.test.mjs', 'test/local-browser.mjs',
   '.agents/skills/drillspark-local/SKILL.md', '.claude/skills/drillspark-local/SKILL.md',

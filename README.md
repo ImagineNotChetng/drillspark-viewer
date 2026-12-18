@@ -1,41 +1,49 @@
 # DrillSpark Viewer
 
-**[新規フローを作成 / Start a flow](https://jackasser.github.io/drillspark-viewer/#blank)** · **[サンプルを編集 / Try the example](https://jackasser.github.io/drillspark-viewer/)**
+工程表を貼り付けると、部署ごとに色分けした業務フロー図ができます。表と図のどちらからでも編集でき、保存したHTMLを相手に渡せば、オフラインで続きを編集できます。
 
-[DrillSpark 本体](https://drillspark.io/ja) · [DrillSpark in English](https://drillspark.io/en) · [GitHub](https://github.com/jackasser/drillspark-viewer) · [リリース / Releases](https://github.com/jackasser/drillspark-viewer/releases)
+Paste rows from a spreadsheet to build a hierarchical Mermaid flowchart. Edit the table or the diagram, then share one editable HTML file. The editor works offline in Japanese and English without an account, server, CDN or API key.
 
-**[Claude Code・Codexで操作する / Local CLI and MCP guide](LOCAL.md)**
+**[新規作成 / Start a flow](https://jackasser.github.io/drillspark-viewer/#blank)** · **[サンプルを編集 / Try the example](https://jackasser.github.io/drillspark-viewer/)** · **[HTMLをダウンロード / Download](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html)**
 
-Edit hierarchical Mermaid flowcharts in a table or on the diagram. Save an editable HTML file that runs offline.
-No account, web server, CDN or API key is required. The interface supports Japanese and English.
+[![工程表から業務フロー図を作る31秒の操作デモを再生 / Play the 31-second walkthrough](media/demo-cover.png)](https://jackasser.github.io/drillspark-viewer/demo.mp4)
 
-工程表に入力すると、階層のある業務フロー図ができます。ブラウザだけで作成・編集・保存でき、共有したHTMLは受け取った人も編集できます。
+[動画を再生 / Watch demo](https://jackasser.github.io/drillspark-viewer/demo.mp4)（約31秒・日英字幕・音声なし） · [MP4を保存 / Download video](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-demo-ja.mp4) · [Claude Code・Codex / CLI & MCP](LOCAL.md)
 
-**[Download the viewer / HTMLをダウンロード](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html)** · [Sample ZIP / サンプル](https://github.com/jackasser/drillspark-viewer/releases/latest/download/sample.zip)
+[DrillSpark 本体](https://drillspark.io/ja) · [DrillSpark in English](https://drillspark.io/en) · [GitHub](https://github.com/jackasser/drillspark-viewer) · [リリース / Releases](https://github.com/jackasser/drillspark-viewer/releases) · [サンプル / Sample ZIP](https://github.com/jackasser/drillspark-viewer/releases/latest/download/sample.zip)
 
-Open **Start a flow** and paste step names into the first cell. Optionally include a second column with department names. Steps in the same group appear in one box. Choose **EN** for English controls. Use **Next step** for branches and conditions. Purple nodes open subflows. Choose **Save as HTML** before closing. The web address opens the editor and does not carry your changes. The example documents are in Japanese.
+## 動画と同じフローを作る / Follow along
 
-![A sample order workflow with a step table, interactive chart and navigation tree](preview.png)
+下の4行をコピーし、[新規フロー](https://jackasser.github.io/drillspark-viewer/#blank)の最初の工程名に貼り付けます。図の「見積書を送付」を選び、上の **＋** で「単価を確認」を挿入すると、工程表にも行が増えます。
 
-## Claude Code・Codexで業務フローを編集する
-
-Node.js 22以上でこのリポジトリを開き、次のコマンドを実行します。エディタだけを使う場合はインストール不要です。
-
-```sh
-npm ci
-npm run setup
-node bin/drillspark.mjs create sales.zip --name "受付" --duration 5
-node bin/drillspark.mjs add sales.zip --id n1 --name "見積作成" --duration 20
-node bin/drillspark.mjs html sales.zip --output sales.html
+```text
+見積を作成	営業部
+見積書を送付	営業部
+受注を登録	業務部
+出荷を手配	業務部
 ```
 
-`flows/` に編集用のZIPと単独で開けるHTMLができます。セットアップ後、このフォルダの親にあたるリポジトリでClaude CodeまたはCodexを起動し、必要に応じてプロジェクトのMCP設定を承認します。CLIはMCP接続なしでも使えます。
+Paste the four rows into the first step of a [new flow](https://jackasser.github.io/drillspark-viewer/#blank). Select the second step in the diagram and use the **+** above it to insert a price check. Choose **EN** for English controls.
 
-> drillspark-localでsales.zipを読み、見積作成の前に「単価照合」を追加して。所要時間は10分。変更後の図をsales-review.htmlに保存して。
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/inserted-step.png">
+  <img src="media/paste-and-insert.gif" alt="4行を貼り付け、図の＋で見積書の送付前に単価確認の工程を挿入する">
+</picture>
 
-The optional [CLI, local MCP server and agent skills](LOCAL.md) work on files in a dedicated folder. Run `npm ci` and `npm run setup` in the checkout, then open it in your coding agent. The server does not connect to the DrillSpark cloud or synchronize browser tabs. Tool results can include notes that your AI client sends to its provider.
+続けて「単価を確認」の作業時間を15分、コストを500にします。図の同じ工程をダブルクリックし、備考に「契約書と照合する」と入力して「反映する」を押します。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/edit-note.png">
+  <img src="media/work-details.gif" alt="工程表から15分とコスト500を入力し、図から備考を追加すると、両方の表示が更新される">
+</picture>
+
+最後に **HTMLで保存** を押します。保存したファイルを開くと、作業時間や備考も含めて編集を再開できます。
+
+Enter the time and cost in the table, then double-click the step to add a note. Choose **Save as HTML** to keep all your edits. The web address opens the editor and does not carry your changes.
 
 ## 最初の1分
+
+![架空の受注プロセスを工程表と図で表示し、価格区分の3つの分岐を確認する](preview.png)
 
 1. [サンプルを編集](https://jackasser.github.io/drillspark-viewer/)を開きます。PCでは「表のみ」「表と図」「図のみ」、スマホでは「表で編集」と「図のみ」を切り替えて使えます。オフラインで使う場合は上のHTMLをダウンロードして開きます。
 2. サンプルの「見積を作成」を「見積を作成・確認」に書き換えると、図と左の一覧も変わります。「価格区分」行の「次の工程」を押すと、接続先と分岐条件を編集できます。
@@ -49,6 +57,17 @@ The optional [CLI, local MCP server and agent skills](LOCAL.md) work on files in
 
 Web版のURLはエディタを開くためのものです。入力した内容はURLには含まれません。共有には保存したHTMLやZIPを使い、共有前に**全階層の内容**を確認してください。受取人は図のデータを取り出せます。配布済みファイルの自動更新やアクセスの取り消しはできません。HTMLは実行可能なファイルなので、信頼できる提供元から入手してください。
 
+### 紫の工程で詳細を開く / Explore subflows
+
+[受注サンプル](https://jackasser.github.io/drillspark-viewer/)を「図のみ」で開き、紫の「見積承認」から「例外承認」へ進みます。画面上部の「全体フロー」で最初の図に戻れます。
+
+Open the purple steps to explore the approval process, then use the breadcrumb to return to the full workflow. Choose **Next step** in the table to edit branches and conditions. The sample documents are in Japanese.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/subflow.png">
+  <img src="media/drill-down.gif" alt="見積承認から例外承認まで3階層をたどり、全体フローに戻る">
+</picture>
+
 ## 作業時間・コスト・備考を編集する
 
 工程表の各行で、工程名や接続先と一緒に作業時間、コスト、備考を編集できます。列を横に広げたいときは「表のみ」を選びます。スマホでは工程ごとに折り返して表示します。
@@ -58,6 +77,15 @@ Web版のURLはエディタを開くためのものです。入力した内容�
 HTML・Markdown ZIP・ブラウザの下書きは備考の全文を含みます。画像には作業時間、コストと備考の有無が表示されます。備考の本文は画像に含まれません。
 
 Edit minutes, cost per run and multiline notes directly in each row. Choose **Table** to use the full width or **Split** to see the diagram alongside the table. Choose **Edit** on the diagram and select a step to change the same fields. Zero is distinct from a blank value. HTML, ZIP and drafts include the full notes. Images show time, cost and a note indicator only. To recover work details omitted by versions before v0.5, open the original Markdown ZIP from DrillSpark.
+
+### スマホの表と図 / Mobile views
+
+「表で編集」と「図のみ」を切り替えると、同じ「単価を確認」の15分とコスト500を両方の画面で確認できます。
+
+<p align="center">
+  <img src="media/mobile-table.png" width="42%" alt="スマホの工程表で単価確認の時間と備考を編集する">
+  <img src="media/mobile-diagram.png" width="42%" alt="スマホの図で同じ単価確認の工程を選択し、追加と削除ボタンを表示する">
+</p>
 
 ## 図で編集する
 
@@ -79,6 +107,11 @@ Edit minutes, cost per run and multiline notes directly in each row. Choose **Ta
 
 紫の工程は右クリックするか、「図で編集」をオンにして選ぶと「工程を削除」が使えます。削除するとその工程の作業情報、接続する矢印、配下の子フローも削除されます。前後の工程は自動ではつながりません。各階層には1工程以上残してください。「図のみ」でも上部の「元に戻す」で復元できます。
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="media/confirm-removal.png">
+  <img src="media/delete-and-undo.gif" alt="図で単価確認を削除し、工程表の「元に戻す」で工程と矢印を復元する">
+</picture>
+
 **Delete a step.** Select an ordinary step and press its red trash button, Delete or Backspace. Review the affected arrows, work details and subflows before confirming. Right-click or use **Edit** on a purple step. F2 opens step details. Adjacent steps stay disconnected. Use **Undo** to restore the entire change, including in diagram-only mode. Each level needs at least one step.
 
 左メニューの下部とヘルプから本体とGitHubを別タブで開けます。ヘルプの「Web版」からは公開エディタに移動できます。保存したHTMLでも同じリンクを利用できます。リンクには編集中の図やファイル名は含まれません。
@@ -91,6 +124,15 @@ Edit minutes, cost per run and multiline notes directly in each row. Choose **Ta
 | 別バージョンで開く | Markdown ZIPを保存 | 全階層の図 |
 | 報告書やスライドに貼る | 図の下の「画像」 | 今の階層の図全体。白背景のPNGまたは透明背景のSVG |
 | このブラウザで作業を再開する | Web版の「下書き」→「この図を自動保存」 | 全階層と最後に編集した階層の位置 |
+
+<details>
+<summary>「見積承認」をPNGで書き出した例を見る / View a PNG export</summary>
+
+「見積承認」を開いて「画像」→「PNG」を選ぶと、今の階層の図だけを書き出せます。
+
+<p align="center"><img src="media/approval-export.png" width="380" alt="値引き率によって例外承認と営業課長の承認に分かれるフローのPNG"></p>
+
+</details>
 
 **自動保存は初期状態でオフです。** オンにした図だけをこのブラウザのIndexedDBに保存します。再訪時は「下書きを再開」を選びます。下書きは1件で、別の図に切り替えると自動保存は止まります。古いタブからの上書きも停止します。別のタブで変更された場合は、手元の図をHTMLで保存してください。
 
@@ -112,6 +154,26 @@ Edit minutes, cost per run and multiline notes directly in each row. Choose **Ta
 ```
 
 グループは同じ図の中で複数の工程を囲むMermaidの `subgraph` です。1つの工程から詳細な図を開くときは、行末の子フロー作成ボタンを使います。
+
+## Claude Code・Codexで業務フローを編集する
+
+Node.js 22以上でこのリポジトリを開き、次のコマンドを実行します。エディタだけを使う場合はインストール不要です。
+
+```sh
+npm ci
+npm run setup
+node bin/drillspark.mjs create sales.zip --name "受付" --duration 5
+node bin/drillspark.mjs add sales.zip --id n1 --name "見積作成" --duration 20
+node bin/drillspark.mjs html sales.zip --output sales.html
+```
+
+`flows/` に編集用のZIPと単独で開けるHTMLができます。セットアップ後、このフォルダの親にあたるリポジトリでClaude CodeまたはCodexを起動し、必要に応じてプロジェクトのMCP設定を承認します。CLIはMCP接続なしでも使えます。
+
+> drillspark-localでsales.zipを読み、見積作成の前に「単価照合」を追加して。所要時間は10分。変更後の図をsales-review.htmlに保存して。
+
+The optional [CLI, local MCP server and agent skills](LOCAL.md) work on files in a dedicated folder. Run `npm ci` and `npm run setup` in the checkout, then open it in your coding agent. The server does not connect to the DrillSpark cloud or synchronize browser tabs. Tool results can include notes that your AI client sends to its provider.
+
+[ローカル操作のガイド](LOCAL.md)では、承認と差し戻しに分岐する見積フローの出力例を確認できます。
 
 ## Write your own project
 
@@ -148,7 +210,7 @@ The build produces `dist/DrillSpark-Viewer.html`, `dist/sample.zip` and `dist/Dr
 
 ## Static hosting
 
-Serve the built `dist/DrillSpark-Viewer.html` as `index.html` on a static host. The root URL opens the editable example. Append `#blank` to open a new flow. No backend or other assets are needed. This project publishes the same HTML on GitHub Pages from the root of the `gh-pages` branch alongside an empty `.nojekyll` file. Only publish a clean build with the bundled example. An HTML file saved from the editor contains the entire working project.
+Serve the built `dist/DrillSpark-Viewer.html` as `index.html` on a static host. The root URL opens the editable example. Append `#blank` to open a new flow. No backend or other assets are needed. This project publishes the same HTML on GitHub Pages from the root of the `gh-pages` branch alongside an empty `.nojekyll` file. The optional `demo.mp4` on that branch is a copy of the [v0.8.0 video](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-demo-ja.mp4) linked from this guide. The editor does not load it. Only publish a clean build with the bundled example. An HTML file saved from the editor contains the entire working project.
 
 ## ライセンス
 
