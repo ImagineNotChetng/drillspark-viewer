@@ -2,6 +2,7 @@ import { t } from './i18n.js';
 import { icon } from './diagram.js';
 import { descendants, shapes, tableFor } from './edit.js';
 import { field, tint } from './fields.js';
+import { addWorkCells, workView } from './work-fields.js';
 
 const el = id => document.getElementById(id);
 const narrow = matchMedia('(max-width: 959px)');
@@ -145,7 +146,7 @@ function syncDestinations() {
 function makeRow(row, index) {
   const tr = document.createElement('tr');
   tr.dataset.row = row.id;
-  const cells = Array.from({ length: 6 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 9 }, () => document.createElement('td'));
   cells[0].textContent = index + 1;
   cells[0].title = 'ID · ' + row.id;
   cells[1].append(field(index, false, fields));
@@ -168,7 +169,8 @@ function makeRow(row, index) {
   remove.disabled = sheet.rows.length === 1;
   const actions = document.createElement('div');
   actions.append(child, remove);
-  cells[5].append(actions);
+  addWorkCells(cells.slice(5, 8), index, row.id, () => page.work.get(row.id), api.edit);
+  cells[8].append(actions);
   tr.append(...cells);
   tr.addEventListener('focusin', () => highlight(row.id));
   return tr;
@@ -184,6 +186,8 @@ export function paintTable(doc, current, typing = false) {
   sheet = tableFor(page);
   if (!typing) {
     el('read-only').hidden = Boolean(sheet);
+    el('work-view').disabled = !sheet;
+    if (!sheet) workView(false);
     el('scroll-table').hidden = !sheet;
     el('rows-count').textContent = current.items.length;
     el('rows').replaceChildren(...(sheet?.rows.map(makeRow) || []));
@@ -197,6 +201,8 @@ export function paintTable(doc, current, typing = false) {
 
 export function setupSheet(actions, openTable) {
   api = actions;
+  el('flow-view').onclick = () => workView(false);
+  el('work-view').onclick = () => workView(true);
   el('view-table').onclick = () => setMode(true);
   el('view-graph').onclick = () => setMode(false);
   setMode(openTable || !narrow.matches);

@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
-import { tableFor } from './edit.js';
+import { shapes, tableFor } from './edit.js';
+import { prepareProperties } from './work-fields.js';
 
 const el = id => document.getElementById(id);
 const canvas = el('canvas');
@@ -50,8 +51,11 @@ export function setupDirect(getPage, edit) {
   const name = el('new-label');
   const condition = el('new-condition');
   function open(id, anchor, add) {
-    const row = tableFor(getPage())?.rows.find(r => r.id === id);
+    const page = getPage();
+    const sheet = tableFor(page);
+    const row = sheet?.rows.find(r => r.id === id);
     if (!row || dialog.open) return;
+    const properties = prepareProperties(sheet, row, page.work.get(id), shapes);
     source.value = row.name;
     source.setAttribute('aria-label', t('step'));
     name.value = condition.value = '';
@@ -63,7 +67,7 @@ export function setupDirect(getPage, edit) {
     function tab(next) {
       add = next;
       el('from-label').textContent = (source.value.trim() || row.name) + ' →';
-      source.hidden = next;
+      el('step-properties').hidden = next;
       source.required = !next;
       el('successor-fields').hidden = !next;
       name.required = next;
@@ -81,10 +85,17 @@ export function setupDirect(getPage, edit) {
       event.preventDefault();
       const value = (add ? name : source).value.trim();
       if (!value) return;
-      const op = add ? {kind:'successor', id, name:value, sourceName:source.value.trim(), label:condition.value}
-        : {kind:'name', id, name:value};
-      if ((!add && value === row.name) || edit(op)) dialog.close();
+      const patch = properties();
+      const op = add ? {kind:'successor', id, name:value, label:condition.value, ...patch}
+        : {kind:'work', id, ...patch};
+      if ((!add && !Object.keys(patch).length) || edit(op)) dialog.close();
       else place(anchor);
+    };
+    dialog.querySelector('form').onkeydown = e => {
+      if (!e.isComposing && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        el('quick-submit').click();
+      }
     };
     dialog.showModal();
     tab(add);

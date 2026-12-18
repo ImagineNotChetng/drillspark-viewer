@@ -1,18 +1,13 @@
 import { unzipSync, zipSync, strToU8 } from 'fflate';
 import { parseFlowchart } from '@mermaid-js/diagram-flowchart/language';
 import { decodeEntities } from '@mermaid-js/core/text';
+import { ImportError, readWork, writeWork, stepName, rowOrder, ordered } from './work.js';
+export { ImportError };
 
 const MiB = 1024 * 1024;
 const maxText = 128 * 1024;
 const maxFiles = 256;
 const decoder = new TextDecoder('utf-8', { fatal: true });
-
-export class ImportError extends Error {
-  constructor(key, file = '') {
-    super(key);
-    this.file = file;
-  }
-}
 
 function check(condition, key, file) {
   if (!condition) throw new ImportError(key, file);
@@ -49,8 +44,9 @@ const styling = new Set(['click', 'classDef', 'class', 'style', 'linkStyle']);
 
 // Parser offsets distinguish semicolons inside quoted labels from multiple
 // statements on one line. Keep the latter's diagram content intact.
-function withoutPresentation(code, file) {
+function withoutPresentation(code, file, order) {
   const cuts = [];
+  let suffix = '';
   function collect(statements) {
     for (const stmt of statements) {
       if (styling.has(stmt.kind)) cuts.push(stmt);
@@ -61,6 +57,11 @@ function withoutPresentation(code, file) {
     const parsed = parseFlowchart(code, limits);
     check(!parsed.diagnostics.some(d => d.code.endsWith('_LIMIT')), 'limit', file);
     collect(parsed.statements);
+    if (order.length) {
+      const ids = new Set(parsed.model.vertices.map(node => node.id));
+      const known = order.filter(id => ids.has(id));
+      if (known.length) suffix = '\n  %% rowOrder: ' + known.join(',');
+    }
   } catch (err) {
     if (err instanceof ImportError) throw err;
     throw new ImportError('syntax', file);
@@ -72,7 +73,7 @@ function withoutPresentation(code, file) {
     cursor = end + Number(kind === 'click' && code[end] === ')');
     if (code[cursor] === ';') cursor++;
   }
-  return (result + code.slice(cursor)).trim();
+  return (result + code.slice(cursor)).trim() + suffix;
 }
 
 function sourceOf(file, bytes) {
@@ -92,25 +93,25 @@ function sourceOf(file, bytes) {
   check(!/^\s*%%\{/m.test(text), 'directive', file);
   const body = text.split('\n').filter(line => !/^\s*%%/.test(line)).join('\n').trim();
   check(/^(?:flowchart|graph)\s+(?:TD|TB|BT|LR|RL)\b/i.test(body), 'syntax', file);
-  const code = withoutPresentation(body, file);
+  const code = withoutPresentation(body, file, rowOrder(text));
   const syntax = code.replace(/"(?:[^"\\]|\\.)*"/g, '""');
   check(!code.includes('%%{') && !code.includes('```'), 'directive', file);
   check(!/(?:^|;)\s*click\s|(?:url|expression)\s*\(|@import\b|(?:img|icon)\s*:/im.test(syntax), 'directive', file);
-  return code;
+  return { code, work: readWork(text) };
 }
 
 export const labelText = decodeEntities;
 
-function analyze(file, code) {
+function analyze(file, code, work) {
   try {
     const { model, diagnostics } = parseFlowchart(code, limits);
     check(!diagnostics.some(d => d.severity === 'error') && model.vertices.length, 'syntax', file);
     check(model.vertices.length <= 500 && model.edges.length <= 800, 'limit');
     const groups = new Set(model.subgraphs.map(group => group.id));
     const nodes = model.vertices.filter(node => !groups.has(node.id)).map(({ id, text, type }) => ({
-      id, title: labelText(text || id).replace(/<br\s*\/?>/gi, ' ').trim() || id, type,
+      id, title: stepName(labelText(text || id), work.get(id)).replace(/<br\s*\/?>/gi, ' ').trim() || id, type,
     }));
-    return { code, nodes };
+    return { code, nodes: ordered(nodes, code) };
   } catch (err) {
     if (err instanceof ImportError) throw err;
     throw new ImportError('syntax', file);
@@ -125,15 +126,17 @@ function connect(sources, previous = new Map()) {
     check(!path.has(id), 'cycle', id);
     check(!pages.has(id), 'ambiguous', id);
     check(path.size < 32, 'limit');
-    const code = sources.get(id);
+    const { code, work } = sources.get(id);
     const old = previous.get(id);
-    const items = old?.code === code ? old.items : analyze(id + '.md', code).nodes;
+    const items = old?.code === code ? old.items : analyze(id + '.md', code, work).nodes;
     nodes += items.length;
     check(nodes <= 5000, 'limit');
     // "root" names the entry file, never a child. The source of truth is
     // the parsed vertex set, including sources of edges and isolated nodes.
     const children = items.filter(item => item.id !== 'root' && sources.has(item.id));
-    pages.set(id, { id, label, parent, children, items, code });
+    const attached = new Map();
+    for (const item of items) if (work.has(item.id)) attached.set(item.id, work.get(item.id));
+    pages.set(id, { id, label, parent, children, items, code, work: attached });
     path.add(id);
     for (const child of children) visit(child.id, child.title, id);
     path.delete(id);
@@ -172,25 +175,26 @@ export async function openFiles(list) {
   return readProject(entries);
 }
 
-function markdown(id, code) {
-  return strToU8('# ' + id + '\n\n```mermaid\n' + code + '\n```\n');
+function markdown(id, code, work) {
+  return strToU8('# ' + id + '\n\n```mermaid\n' + code + writeWork(work) + '\n```\n');
 }
 
 // Apply a transaction, including any new or removed child pages. A document
 // that does not fit in a new ZIP must not replace the last exportable state.
-export function reviseProject(previous, edits) {
-  const sources = new Map([...previous].map(([id, page]) => [id, page.code]));
+export function reviseProject(previous, edits, updatedWork = new Map()) {
+  const sources = new Map(previous);
   for (const [id, code] of edits) {
     if (code === null) sources.delete(id);
     else {
       check(/^[A-Za-z0-9_-]{1,200}$/.test(id), 'format');
-      sources.set(id, sourceOf(id + '.md', markdown(id, code)));
+      const work = updatedWork.get(id) ?? previous.get(id)?.work;
+      sources.set(id, sourceOf(id + '.md', markdown(id, code, work)));
     }
   }
   check(sources.size <= maxFiles, 'limit');
   let bytes = 0;
-  for (const [id, code] of sources) {
-    const size = markdown(id, code).length;
+  for (const [id, {code, work}] of sources) {
+    const size = markdown(id, code, work).length;
     bytes += size;
     check(size <= maxText && bytes <= 4 * MiB, 'limit');
   }
@@ -198,6 +202,6 @@ export function reviseProject(previous, edits) {
 }
 
 export function archiveProject(pages) {
-  const entries = [...pages.values()].map(({ id, code }) => [id + '.md', markdown(id, code)]);
+  const entries = [...pages.values()].map(({ id, code, work }) => [id + '.md', markdown(id, code, work)]);
   return zipSync(Object.fromEntries(entries), { level: 6, mtime: new Date(2026, 0, 1) });
 }

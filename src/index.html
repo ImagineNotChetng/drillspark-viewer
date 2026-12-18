@@ -65,7 +65,12 @@
     <div class="workspace">
     <section id="sheet" aria-labelledby="sheet-title">
       <div class="sheet-head">
-        <h2 id="sheet-title" data-key="steps"></h2><span id="rows-count"></span>
+        <h2 id="sheet-title" class="sr" data-key="steps"></h2>
+        <div id="sheet-views">
+          <button id="flow-view" data-key="steps" aria-pressed="true"></button>
+          <button id="work-view" data-icon="clock" data-key="work" aria-pressed="false"></button>
+        </div>
+        <span id="rows-count"></span>
         <button id="undo" data-key="undo" data-icon="undo" class="symbol"></button>
         <button id="redo" data-key="redo" data-icon="redo" class="symbol"></button>
       </div>
@@ -77,6 +82,9 @@
             <th scope="col">#</th><th scope="col" data-key="step"></th>
             <th scope="col" data-key="group"></th>
             <th scope="col" data-key="shape"></th><th scope="col" data-key="next"></th>
+            <th scope="col" class="work-cell" data-key="duration"></th>
+            <th scope="col" class="work-cell" data-key="cost"></th>
+            <th scope="col" class="work-cell" data-key="note"></th>
             <th scope="col"><span class="sr" data-key="actions"></span></th>
           </tr></thead>
           <tbody id="rows"></tbody>
@@ -84,6 +92,7 @@
         <button id="add-row" data-key="addRow" data-icon="plus"></button>
       </div>
       <div class="sheet-note" data-icon="paste" data-key="pasteHint"></div>
+      <div id="work-hint" class="sheet-note" data-icon="clock" data-key="workHint" hidden></div>
     </section>
     <section id="canvas" tabindex="0" aria-label="Flowchart">
       <div id="graph"></div>
@@ -109,11 +118,19 @@
 <dialog id="quick" aria-label="Edit">
   <form>
     <div class="quick-tabs">
-      <button type="button" id="change-step" data-key="step" data-icon="pen"></button>
+      <button type="button" id="change-step" data-key="properties" data-icon="pen"></button>
       <button type="button" id="next-step" data-key="successor" data-icon="plus"></button>
       <button type="button" class="cancel symbol" data-icon="close" data-key="cancel"></button>
     </div>
-    <input id="source-label" autocomplete="off" required autofocus>
+    <div id="step-properties">
+      <label><span data-key="step"></span><input id="source-label" autocomplete="off" required autofocus></label>
+      <div class="property-grid">
+        <label><span data-key="group"></span><input id="quick-group" list="quick-groups" autocomplete="off"></label>
+        <label><span data-key="shape"></span><select id="quick-shape"></select></label>
+      </div>
+      <datalist id="quick-groups"></datalist>
+      <div id="quick-work" class="property-grid"></div>
+    </div>
     <div id="successor-fields" hidden>
       <div id="from-label"></div>
       <input id="new-label" autocomplete="off">
@@ -154,6 +171,7 @@
   <h2 id="info-title">DrillSpark Viewer <small>v__VERSION__</small></h2>
   <p data-key="howEdit"></p>
   <p data-key="howDirect"></p>
+  <p data-key="howWork"></p>
   <p data-key="groupHint"></p>
   <p data-key="instructions"></p><p data-key="navigation"></p>
   <p data-key="privacy"></p>

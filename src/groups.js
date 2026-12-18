@@ -22,14 +22,14 @@ export function readGroups(model) {
   return { groups, membership };
 }
 
-// Declare the nodes once in row order, then refer to them by ID. Grouping
-// non-adjacent steps must never reorder the sheet or reassign an edge.
-export function writeGroups(lines, groups, rows, quote) {
+// DrillSpark reads membership from node declarations inside each subgraph.
+export function writeGroups(lines, groups, rows, quote, define) {
+  if (groups.length) lines.push('  %% rowOrder: ' + rows.map(row => row.id).join(','));
   for (const group of groups) {
-    lines.push('  subgraph ' + group.id + '[' + quote(group.name) + ']');
+    lines.push('  subgraph ' + group.id + ' [' + quote(group.name) + ']');
     if (group.dir) lines.push('    direction ' + group.dir);
     for (const row of rows) {
-      if (row.group === group.id) lines.push('    ' + row.id);
+      if (row.group === group.id) lines.push('    ' + define(row));
     }
     lines.push('  end');
   }

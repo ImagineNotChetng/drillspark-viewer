@@ -1,11 +1,22 @@
 const strings = {
+  properties: ['工程情報', 'Step details'], work: ['作業情報', 'Work details'],
+  duration: ['作業時間（分）', 'Time (min)'], cost: ['コスト / 回', 'Cost per run'], note: ['備考', 'Notes'],
+  minutes: ['{n}分', '{n} min'], costValue: ['費用 {n}', 'Cost {n}'],
+  noNote: ['備考を入力', 'Add a note'],
+  badDuration: ['作業時間は0以上の分数で入力してください。', 'Enter a non-negative number of minutes.'],
+  badCost: ['1回あたりのコストを0以上の数値で入力してください。', 'Enter a non-negative cost per run.'],
+  workHint: ['時間は分単位、コストは1回あたりです。空欄で設定を解除できます。', 'Use minutes and cost per run. Clear a field to unset it.'],
+  howWork: [
+    '「作業情報」または「図で編集」で作業時間・コスト・備考を入力できます。時間とコストは画像にも表示されます。備考の本文はHTMLとZIPに保存されます。',
+    'Use Work details or Edit on the diagram for minutes, cost per run and notes. Images include time and cost. Full notes are saved in HTML and ZIP.'
+  ],
   direct: ['図で編集', 'Edit'], successor: ['次の工程を追加', 'Add next step'],
   howDirect: [
     '「図で編集」をオンにして工程を選ぶと、名前を変更したり次の工程をつなげたりできます。通常の工程はダブルクリックでも編集できます。工程名で Ctrl / ⌘ + ↓ を押すと次の工程を追加できます。',
     'Turn on Edit in the diagram toolbar and select a step to rename it or connect a new step. You can also double-click a regular step. Press Ctrl / ⌘ + ↓ in a step name to add a connected step.'
   ],
   image: ['画像', 'Image'], imageTitle: ['図を画像で保存', 'Save diagram as image'],
-  imageInfo: ['今の階層の図全体を保存します。PNGは白い背景、SVGは透明な背景です。', 'Export this entire level. PNG has a white background and SVG is transparent.'],
+  imageInfo: ['今の階層の図全体を保存します。図上の時間とコストを含み、備考の本文は除きます。PNGは白背景、SVGは透明です。', 'Export this level with visible times and costs, excluding note contents. PNG has a white background and SVG is transparent.'],
   imageFailed: ['画像を作成できません。大きな図はSVGで保存してください。', 'Image export failed. Try SVG for large diagrams.'],
   draft: ['下書き', 'Draft'], draftTitle: ['ブラウザの下書き', 'Browser draft'],
   draftInfo: [
@@ -74,8 +85,8 @@ const strings = {
     'Open a purple step or select a flow in the list. Use the path above to go back. Drag or use arrow keys to pan, + and − to zoom, 0 to fit, Esc to go up.'
   ],
   privacy: [
-    'ファイルは外部に送信されません。表示用に書式を統一し、コメント行やクリック命令を除きます。元のファイルは保管してください。',
-    'Files stay on this device. The viewer normalizes styling and removes comment lines and click commands. Keep the original export.'
+    'ファイルは外部に送信されません。表示用に書式を統一し、作業情報以外のコメント行やクリック命令を除きます。元のファイルは保管してください。',
+    'Files stay on this device. The editor normalizes styling and removes click commands and comments other than step details. Keep the original export.'
   ],
   licenses: ['ライセンスと第三者の著作権表示', 'Licenses and third-party notices'],
   share: [
@@ -83,8 +94,8 @@ const strings = {
     'Save all {n} flows in a single offline HTML file. Check all levels before sharing.'
   ],
   warning: [
-    '受取人は図のデータを取り出せます。配布後の自動更新やアクセスの取り消しはできません。',
-    'Recipients can extract the diagram data. Copies cannot be updated or revoked remotely.'
+    '受取人は備考の全文、作業時間、コストを含む図のデータを取り出せます。配布後の自動更新やアクセスの取り消しはできません。',
+    'Recipients can extract all data, including full notes, times and costs. Copies cannot be updated or revoked remotely.'
   ],
   enter: ['詳細を開く', 'Open details'], failed: ['図を表示できません。ファイルを確認してください。', 'Could not display the diagram. Check the file.'],
   archive: ['ZIPを読み取れません。書き出し直してください。', 'Unreadable ZIP. Export it again.'],

@@ -2,6 +2,7 @@ import mermaid from 'mermaid/slim';
 import flowchart from '@mermaid-js/diagram-flowchart';
 import DOMPurify from 'dompurify';
 import { t } from './i18n.js';
+import { displayCode } from './edit.js';
 
 mermaid.registerPlugins([flowchart]);
 const compact = matchMedia('(max-width: 599px)');
@@ -9,6 +10,7 @@ const compact = matchMedia('(max-width: 599px)');
 const ns = 'http://www.w3.org/2000/svg';
 
 const icons = {
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
   picture: 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8a1.5 1.5 0 1 0 .01 0Z',
   drive: 'M5 4h14l3 10v5H2v-5zM2 14h20M6 16.5H7M10 16.5h1',
   grid: 'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -71,6 +73,14 @@ function markLink(group, child, go) {
   }
 }
 
+function summary({ duration, cost, note }) {
+  const parts = [];
+  if (duration !== null) parts.push(t('minutes', duration));
+  if (cost !== null) parts.push(t('costValue', cost.toLocaleString('en-US', { maximumFractionDigits: 12 })));
+  if (note) parts.push(t('note'));
+  return parts.join(' · ');
+}
+
 export async function draw(page, go) {
   mermaid.initialize({
     startOnLoad: false, securityLevel: 'strict', htmlLabels: false,
@@ -80,7 +90,7 @@ export async function draw(page, go) {
       padding: compact.matches ? 8 : 15, rankSpacing: 34, curve: 'basis',
     },
   });
-  const { svg } = await mermaid.render('diagram', page.code);
+  const { svg } = await mermaid.render('diagram', displayCode(page, summary));
   const fragment = DOMPurify.sanitize(svg, {
     USE_PROFILES: { svg: true }, RETURN_DOM_FRAGMENT: true,
     FORBID_TAGS: ['a', 'style', 'foreignObject', 'image', 'use', 'animate', 'set'],
@@ -104,6 +114,13 @@ export async function draw(page, go) {
       group.setAttribute('class', 'node');
       group.dataset.kind = nodes.get(id)?.type || 'normal';
       if (links.has(id)) markLink(group, links.get(id), go);
+      const info = page.work.get(id);
+      if (info) {
+        const title = document.createElementNS(ns, 'title');
+        title.textContent = [summary(info), info.note].filter(Boolean).join('\n');
+        group.append(title);
+        group.classList.add('has-work');
+      }
     }
     return result;
   } finally {

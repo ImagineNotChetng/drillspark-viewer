@@ -235,7 +235,7 @@ byId('language').onclick = () => {
 };
 
 document.addEventListener('keydown', event => {
-  if (event.isComposing || event.target.closest('input,select') || event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (event.isComposing || event.target.closest('input,select,textarea') || event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (!byId('shade').hidden) byId('close').click();
   else if (!byId('error').hidden) byId('error').hidden = true;
   else navigate(current?.parent);
