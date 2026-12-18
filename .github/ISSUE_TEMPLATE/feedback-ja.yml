@@ -1,0 +1,21 @@
+name: 使いにくいところを報告する
+description: 迷った操作や改善案を日本語でお知らせください。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここに書いた内容は公開されます。架空の例を使い、顧客名、社内資料、業務ファイルは載せないでください。
+  - type: textarea
+    id: feedback
+    attributes:
+      label: どの操作で迷いましたか？
+      description: やりたかったことや期待した動きを、短い文章で教えてください。
+      placeholder: 例）図の「例外承認」を開いたあと、全体に戻るボタンを探しました。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 端末とブラウザ
+      description: 分かる範囲で、Web版か保存したHTMLかも教えてください。
+      placeholder: 例）iPhone、Safari、Web版

@@ -1,37 +1,27 @@
-<p align="right"><a href="README.md">日本語</a> · <strong>English</strong></p>
+<p align="right"><a href="README.md">日本語</a></p>
+
+<h1 align="center"><img src="media/mark.svg" alt="" width="30" height="30"> DrillSpark Viewer</h1>
 
 <p align="center">
-  <a href="https://jackasser.github.io/drillspark-viewer/en/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="media/en/demo-cover.png">
-      <img src="media/en/banner-light.png" width="100%" alt="DrillSpark Viewer — Open the workflow editor">
-    </picture>
-  </a>
+  <strong>From spreadsheet to flowchart.</strong><br>
+  Edit either view. Share one HTML file.
 </p>
 
 <p align="center">
-  <a href="https://jackasser.github.io/drillspark-viewer/en/#blank"><strong>New</strong></a> ·
-  <a href="https://jackasser.github.io/drillspark-viewer/en/demo.mp4">Demo</a> ·
-  <a href="GUIDE.en.md">Guide</a> ·
-  <a href="LOCAL.en.md">AI tools</a> ·
-  <a href="https://drillspark.io/en">DrillSpark</a>
+  <strong><a href="https://jackasser.github.io/drillspark-viewer/en/">Try the editor</a></strong> · <a href="https://jackasser.github.io/drillspark-viewer/en/demo.mp4">31s demo</a> · <a href="CONTRIBUTING.en.md">Contribute</a>
 </p>
 
-**DrillSpark Viewer** turns spreadsheet rows into an editable Mermaid flowchart. Change a step in the diagram or the table and both views update. Share one HTML file that anyone can reopen and edit offline.
+<a href="https://jackasser.github.io/drillspark-viewer/en/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/en/inserted-step.png">
+    <source media="(max-width: 600px)" srcset="media/en/tour-mobile.gif">
+    <img width="100%" src="media/en/tour.gif" alt="Add a price check, record time and cost, then edit a note without leaving the diagram.">
+  </picture>
+</a>
 
-[Sample](https://jackasser.github.io/drillspark-viewer/en/) · [Download HTML](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-en.html) · [Releases](https://github.com/jackasser/drillspark-viewer/releases)
+## Try your own workflow
 
-## What you can do
-
-- **Map departments.** Paste two columns to group steps and connect them in order.
-- **Explore a process.** Open a purple step to see the workflow behind it.
-- **Record work details.** Edit time, cost and notes from either view.
-- **Share your work.** Save editable HTML, a Markdown ZIP or an image for a report.
-- **Work with AI.** Use [Claude Code or Codex](LOCAL.en.md) to edit local files.
-
-## Try it in a minute
-
-Copy these four rows and paste them into the first step of a [new flow](https://jackasser.github.io/drillspark-viewer/en/#blank). Select **Send quote** in the diagram and use the **+** above it to insert **Check price**.
+Copy these rows, open a [blank flow](https://jackasser.github.io/drillspark-viewer/en/#blank) and paste into the first step. The editor connects the steps and groups them by department.
 
 ```text
 Draft quote	Sales
@@ -40,48 +30,21 @@ Log order	Operations
 Ship order	Operations
 ```
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/en/inserted-step.png">
-  <img src="media/en/paste-and-insert.gif" alt="Paste four rows, then insert a price check before sending the quote.">
-</picture>
+Select **Send quote** and use the **+** above it to insert **Check price**. The new step appears in the table. Choose **Save as HTML** to keep editing offline. Before sharing, check all subflows and notes.
 
-Choose **Save as HTML** before closing. The URL opens the editor and does not include your work. Check every level and all notes before sharing.
+## Contributors welcome
 
-## More demos
+A short report about a confusing step helps. [Tell us where you got stuck](https://github.com/jackasser/drillspark-viewer/issues/new?template=feedback-en.yml) or pick a first contribution.
 
-<details>
-<summary>Edit time, cost and notes</summary>
+- [#1 Document keyboard shortcuts](https://github.com/jackasser/drillspark-viewer/issues/1) in the two guides. No setup required.
+- [#2 Test time and cost inputs](https://github.com/jackasser/drillspark-viewer/issues/2) in one JavaScript file.
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/en/edit-note.png">
-  <img src="media/en/work-details.gif" alt="Add time and cost in the table and a note from the diagram. Both views update.">
-</picture>
+**[How to contribute](CONTRIBUTING.en.md)** · [Open starter issues](https://github.com/jackasser/drillspark-viewer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-</details>
+## Resources
 
-<details>
-<summary>Explore approval subflows</summary>
+- [Editor guide](GUIDE.en.md) for subflows, branches, shortcuts and exporting images
+- [Claude Code and Codex](LOCAL.en.md) for editing files with the CLI or MCP
+- [Download the offline editor](https://github.com/jackasser/drillspark-viewer/releases/download/v0.8.0/DrillSpark-Viewer-en.html) · [Releases](https://github.com/jackasser/drillspark-viewer/releases) · [DrillSpark](https://drillspark.io/en)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/en/subflow.png">
-  <img src="media/en/drill-down.gif" alt="Open Quote approval, follow Exception and return to Overview.">
-</picture>
-
-</details>
-
-<details>
-<summary>Delete a step and undo the change</summary>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/en/confirm-removal.png">
-  <img src="media/en/delete-and-undo.gif" alt="Delete Check price and use Undo to restore the step and its arrows.">
-</picture>
-
-</details>
-
-## Documentation
-
-- [Editing, sharing and shortcuts](GUIDE.en.md)
-- [Command line and MCP server](LOCAL.en.md)
-- [Mermaid files, build and tests](GUIDE.en.md#project-files)
-- [Apache 2.0 license](LICENSE) · [Third-party notices](NOTICE)
+[Apache 2.0](LICENSE) · [Third-party notices](NOTICE)

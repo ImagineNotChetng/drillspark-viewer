@@ -1,0 +1,21 @@
+name: Report a usability issue
+description: Tell us about a confusing step or suggest an improvement in English.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Use a fictional example and leave out client names, internal documents and real workflows.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Where did you get stuck?
+      description: A sentence about what you wanted to do and what you expected is enough.
+      placeholder: After opening Exception in the diagram, I had trouble finding my way back to the overview.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser
+      description: If you know, mention whether you used the web editor or a saved HTML file.
+      placeholder: iPhone, Safari, web editor

@@ -72,11 +72,14 @@ for (const lang of ['ja', 'en']) {
 
 // Only ship the public documentation assets. Keep local drafts out of the source archive.
 const illustrations = [
+  'tour.gif', 'tour-mobile.gif',
   'banner-light.png', 'demo-cover.png', 'local-workflow.png', 'mobile-diagram.png', 'mobile-table.png',
   'approval-export.png', 'inserted-step.png', 'edit-note.png', 'subflow.png', 'confirm-removal.png',
   'paste-and-insert.gif', 'work-details.gif', 'drill-down.gif', 'delete-and-undo.gif',
 ];
 const sources = ['LICENSE', 'NOTICE', 'README.md', 'README.en.md', 'GUIDE.md', 'GUIDE.en.md', 'LOCAL.en.md',
+  'CONTRIBUTING.md', 'CONTRIBUTING.en.md', 'media/mark.svg',
+  '.github/ISSUE_TEMPLATE/feedback-ja.yml', '.github/ISSUE_TEMPLATE/feedback-en.yml',
   'preview.png', 'media/en/preview.png', '.gitignore', 'package.json', 'package-lock.json',
   ...illustrations.flatMap(file => ['media/' + file, 'media/en/' + file]),
   'LOCAL.md', 'bin/drillspark.mjs', 'local/storage.mjs', 'local/flows.mjs', 'local/schema.mjs', 'local/mcp.mjs',

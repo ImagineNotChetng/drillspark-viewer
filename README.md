@@ -1,37 +1,27 @@
-<p align="right"><strong>日本語</strong> · <a href="README.en.md">English</a></p>
+<p align="right"><a href="README.en.md">English</a></p>
+
+<h1 align="center"><img src="media/mark.svg" alt="" width="30" height="30"> DrillSpark Viewer</h1>
 
 <p align="center">
-  <a href="https://jackasser.github.io/drillspark-viewer/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="media/demo-cover.png">
-      <img src="media/banner-light.png" width="100%" alt="DrillSpark Viewer の業務フローエディタを開く">
-    </picture>
-  </a>
+  <strong>工程表を貼り付けて、業務フロー図を作成。</strong><br>
+  表と図で編集し、HTMLひとつで共有。
 </p>
 
 <p align="center">
-  <a href="https://jackasser.github.io/drillspark-viewer/#blank"><strong>新規作成</strong></a> ·
-  <a href="https://jackasser.github.io/drillspark-viewer/demo.mp4">動画</a> ·
-  <a href="GUIDE.md">使い方</a> ·
-  <a href="LOCAL.md">AI連携</a> ·
-  <a href="https://drillspark.io/ja">DrillSpark</a>
+  <strong><a href="https://jackasser.github.io/drillspark-viewer/">サンプルを試す</a></strong> · <a href="https://jackasser.github.io/drillspark-viewer/demo.mp4">31秒の動画</a> · <a href="CONTRIBUTING.md">開発に参加</a>
 </p>
 
-**DrillSpark Viewer** は、表計算ソフトから工程を貼り付けて業務フロー図を作れるエディタです。表と図のどちらで編集しても、もう一方に反映されます。保存したHTMLを渡せば、相手もオフラインで編集できます。
+<a href="https://jackasser.github.io/drillspark-viewer/">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/inserted-step.png">
+    <source media="(max-width: 600px)" srcset="media/tour-mobile.gif">
+    <img width="100%" src="media/tour.gif" alt="図から単価確認を追加し、工程表で作業時間とコストを入力して、図から備考を加える様子">
+  </picture>
+</a>
 
-[受注サンプル](https://jackasser.github.io/drillspark-viewer/) · [HTML版を入手](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html) · [リリース](https://github.com/jackasser/drillspark-viewer/releases)
+## 自分の業務で試す
 
-## できること
-
-- **部署ごとに整理**　工程名と部署の2列を貼り付けると、色分けした図ができます。
-- **詳細を開く**　紫の工程を選ぶと、その工程の中の手順を確認できます。
-- **作業量を記録**　作業時間、コスト、備考を表と図の両方で編集できます。
-- **共有する**　編集用のHTMLやMarkdown ZIP、資料に貼れる画像を保存できます。
-- **AIで編集**　[Claude CodeやCodex](LOCAL.md)から手元のファイルを操作できます。
-
-## 1分で試す
-
-下の4行をコピーし、[新規フロー](https://jackasser.github.io/drillspark-viewer/#blank)の最初の工程名に貼り付けます。図で「見積書を送付」を選び、上の **＋** から「単価を確認」を挿入してみてください。
+次の4行をコピーして、[新規フロー](https://jackasser.github.io/drillspark-viewer/#blank)の最初の工程名に貼り付けます。工程が順につながり、部署ごとに色分けされます。
 
 ```text
 見積を作成	営業部
@@ -40,48 +30,21 @@
 出荷を手配	業務部
 ```
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/inserted-step.png">
-  <img src="media/paste-and-insert.gif" alt="4行を貼り付け、図の＋で見積書の送付前に単価確認の工程を挿入する">
-</picture>
+図の「見積書を送付」を選び、上の **＋** で「単価を確認」を挿入すると、表にも行が増えます。**「HTMLで保存」** を押せば、オフラインでも編集を続けられます。共有前に子フローと備考も確認してください。
 
-閉じる前に **「HTMLで保存」** を押します。Web版のURLに編集内容は含まれません。保存したファイルを共有する前に、全階層と備考を確認してください。
+## コントリビューター募集中
 
-## ほかの操作を見る
+「この操作で迷った」という[ご報告](https://github.com/jackasser/drillspark-viewer/issues/new?template=feedback-ja.yml)も歓迎します。初めての方には、次の2件がおすすめです。
 
-<details>
-<summary>作業時間・コスト・備考を編集する</summary>
+- [#1　ショートカットの早見表を作る](https://github.com/jackasser/drillspark-viewer/issues/1)　ブラウザだけで参加できます。
+- [#2　時間とコストの入力テストを追加する](https://github.com/jackasser/drillspark-viewer/issues/2)　テストファイル1つで完結します。
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/edit-note.png">
-  <img src="media/work-details.gif" alt="工程表から15分とコスト500を入力し、図から備考を追加すると、両方の表示が更新される">
-</picture>
+**[参加の手順](CONTRIBUTING.md)** · [募集中の作業一覧](https://github.com/jackasser/drillspark-viewer/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-</details>
+## 関連リンク
 
-<details>
-<summary>見積承認から例外承認へ進む</summary>
+- [操作ガイド](GUIDE.md)　子フロー、分岐、ショートカット、画像の保存
+- [Claude Code・Codexとの連携](LOCAL.md)　手元のファイルをCLIやMCPで編集
+- [オフライン版](https://github.com/jackasser/drillspark-viewer/releases/latest/download/DrillSpark-Viewer.html) · [リリース一覧](https://github.com/jackasser/drillspark-viewer/releases) · [DrillSpark 本体](https://drillspark.io/ja)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/subflow.png">
-  <img src="media/drill-down.gif" alt="見積承認から例外承認まで3階層をたどり、全体フローに戻る">
-</picture>
-
-</details>
-
-<details>
-<summary>工程を削除して元に戻す</summary>
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="media/confirm-removal.png">
-  <img src="media/delete-and-undo.gif" alt="図で単価確認を削除し、工程表の「元に戻す」で工程と矢印を復元する">
-</picture>
-
-</details>
-
-## ドキュメント
-
-- [操作ガイド・保存方法・ショートカット](GUIDE.md)
-- [Claude Code・Codexの設定とコマンド一覧](LOCAL.md)
-- [Mermaidファイルの書き方・ビルド・テスト](GUIDE.md#ファイル構成)
-- [Apache-2.0 ライセンス](LICENSE) · [第三者ライセンスの表示](NOTICE)
+[Apache-2.0 ライセンス](LICENSE) · [第三者ライセンスの表示](NOTICE)
